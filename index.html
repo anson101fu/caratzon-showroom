@@ -1,8 +1,10 @@
 <!doctype html>
 
-<html lang="ru">
+<html lang="ru" translate="no">
 
 <head>
+<meta name="google" content="notranslate">
+<script id="cz-language-bootstrap">(()=>{let saved;try{saved=localStorage.getItem('caratzon-lang')}catch(e){}const locale=(navigator.language||'en').toLowerCase();const chosen=['ru','en','zh'].includes(saved)?saved:locale.startsWith('zh')?'zh':locale.startsWith('ru')?'ru':'en';document.documentElement.lang=chosen;})();</script>
 
   <meta charset="utf-8"/>
 
@@ -36,7 +38,7 @@
 
   <link rel="stylesheet" href="hero-carousel-v11.css?v=2"/>
 
-<link rel="stylesheet" href="store-language-v12.css?v=1"/>
+
 
   <link rel="stylesheet" href="member-v13.css?v=1"/>
 
@@ -735,6 +737,14 @@ footer .footerbrand {
 }
 </style>
 <style>.cz-sales-copy{margin:16px 0;padding:15px 0;border-top:1px solid #dcd4c9;border-bottom:1px solid #dcd4c9}.cz-sales-copy h3{font-size:14px;letter-spacing:.035em;margin:0 0 8px;color:#735d42}.cz-sales-copy p{font-size:14px;line-height:1.85;white-space:pre-line;margin:0;color:inherit}.cz-product-weight{font-size:13px}</style>
+<style id="cz-language-layout-css">
+html{scroll-padding-top:calc(var(--cz-header-height, 100px) + 10px)}
+#collection,#about-showroom,#storeHow,#cz-b2b-oem-section,#cz-oem-enquiry-wrap{scroll-margin-top:8px!important}
+#langBtn{font:600 12px/1.2 Arial,sans-serif;color:inherit;background:transparent;border:1px solid #d9cfc5;padding:6px 4px;min-height:32px;max-width:72px;cursor:pointer}
+#czNoticeBtn{font-size:16px;line-height:1;padding:8px;min-width:34px;min-height:34px}
+.header .brand small{letter-spacing:.12em;font-size:8px;white-space:normal}
+@media(max-width:650px){.header-inner{grid-template-columns:minmax(0,1fr) auto!important;column-gap:7px;padding-inline:12px!important}.header-inner>.actions{gap:7px!important;min-width:0}.header .brand{font-size:clamp(17px,4.7vw,21px)!important;min-width:0}.header .brand small{font-size:7px!important;letter-spacing:.075em!important}.header .nav a{font-size:10px!important;padding-inline:4px!important;letter-spacing:.075em!important}.header .member-header{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hero .hero-content{height:auto!important;min-height:0!important;overflow:visible!important;justify-content:flex-start!important}.hero .hero-content h1{overflow-wrap:anywhere!important;white-space:normal!important}}
+</style>
 </head>
 
 <body>
@@ -747,7 +757,7 @@ footer .footerbrand {
 
     <nav class="nav"><a href="#collection" data-t="collection">Коллекция</a><a href="#about-showroom"><span data-about-lang="zh">关于我们</span><span data-about-lang="en">About Us</span><span data-about-lang="ru">О нас</span></a><a href="#storeHow" data-t="how">Как заказать</a></nav>
 
-    <div class="actions"><button id="langBtn" class="language" aria-label="Switch language: Russian English Simplified Chinese">RU / EN</button><button type="button" id="memberBtn" class="member-header" aria-label="Account">Войти</button><button type="button" id="czNoticeBtn" aria-label="Notification settings" title="Staff notification settings">🔔 通知</button><button id="cartBtn" class="bag" aria-label="Cart"><svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 8h16l-1.3 12H5.3L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span id="bagCount">0</span></button></div>
+    <div class="actions"><select id="langBtn" class="language" aria-label="Language"><option value="ru">RU</option><option value="en">EN</option><option value="zh">中文</option></select><button type="button" id="memberBtn" class="member-header" aria-label="Account">Войти</button><button type="button" id="czNoticeBtn" aria-label="Notification settings" title="Staff notification settings">🔔 通知</button><button id="cartBtn" class="bag" aria-label="Cart"><svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 8h16l-1.3 12H5.3L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span id="bagCount">0</span></button></div>
 
   </div>
 
@@ -1053,9 +1063,9 @@ footer .footerbrand {
 
 <div id="zoomViewer" class="zoom-viewer" role="dialog" aria-modal="true" aria-label="Product image preview" hidden><button id="zoomClose" class="zoom-close" aria-label="Close photo">×</button><img id="zoomImage" src="" alt=""><p id="zoomName"></p></div>
 
-<div id="v9Detail" class="v9-modal" role="dialog" aria-modal="true" aria-label="Product details" hidden><div class="v9-card"><button id="v9Close" class="v9-close" aria-label="Close">×</button><div id="v9DetailBody"></div></div></div><div id="toast" class="toast" role="status"></div><script src="v23.js?v=ai-images-20261208-v3" defer></script><script src="config.js" defer></script><script src="app.js?v=ai-images-20261208-v3" defer></script><script src="v9.js?v=ai-images-20261208-v3" defer></script><script src="store-v5.js?v=member-prices-20261121" defer></script><script src="fashion-a-v4.js" defer></script><script src="how-to-order-v7.js?v=1" defer></script><script src="checkout-luxury-v8.js?v=1" defer></script>
+<div id="v9Detail" class="v9-modal" role="dialog" aria-modal="true" aria-label="Product details" hidden><div class="v9-card"><button id="v9Close" class="v9-close" aria-label="Close">×</button><div id="v9DetailBody"></div></div></div><div id="toast" class="toast" role="status"></div><script src="v23.js?v=lang-20261209-v1" defer></script><script src="config.js" defer></script><script src="app.js?v=lang-20261209-v1" defer></script><script src="v9.js?v=lang-20261209-v1" defer></script><script src="store-v5.js?v=lang-20261209-v1" defer></script><script src="fashion-a-v4.js" defer></script><script src="how-to-order-v7.js?v=lang-20261209-v1" defer></script><script src="checkout-luxury-v8.js?v=1" defer></script>
 
-<script src="hero-carousel-v11.js?v=2" defer></script><script src="store-language-v12.js?v=1" defer></script><div id="memberOverlay" class="member-overlay" hidden role="dialog" aria-modal="true" aria-label="Member account">
+<script src="hero-carousel-v11.js?v=2" defer></script><div id="memberOverlay" class="member-overlay" hidden role="dialog" aria-modal="true" aria-label="Member account">
 
  <div class="member-panel"><button id="memberClose" class="member-close" type="button" aria-label="Close">×</button>
 
@@ -1077,9 +1087,9 @@ footer .footerbrand {
 
 <script src="auth-config.js?v=1" defer></script>
 
-<script src="product-enquiries.js?v=20261110-contact-v6" defer></script>
+<script src="product-enquiries.js?v=lang-20261209-v1" defer></script>
 
-<script src="member-v13.js?v=member-prices-20261121" defer></script><script>
+<script src="member-v13.js?v=lang-20261209-v1" defer></script><script>
 
   document.querySelector('.nav a[href="#storeHow"]').addEventListener('click', event => {
 
@@ -1124,12 +1134,15 @@ footer .footerbrand {
  const btn=document.getElementById('czNoticeBtn'),panel=document.getElementById('czNoticePanel'),status=document.getElementById('czNoticeStatus');
 
  let audioEnabled=false;
-
- const state=()=>{const support=('Notification' in window);status.textContent='瀏覽器通知：'+(support?({granted:'已允許',denied:'已封鎖',default:'未允許'}[Notification.permission]||Notification.permission):'不支援')+'｜Live Chat 訊息接駁：已加入 Staff 監察（需 Supabase 權限）';};
+ const translations={"ru": ["🔔", "Уведомления", "Уведомления для сотрудников", "Включите уведомления браузера и проверьте звук. После входа сотрудники получают уведомления о новых сообщениях. Оставьте вкладку открытой.", "Включить уведомления и звук", "Проверить уведомления", "Закрыть", "Уведомления браузера", "Разрешены", "Заблокированы", "Не разрешены", "Не поддерживаются", "Мониторинг чата требует прав доступа Supabase.", "Проверка уведомлений", "Проверка выполнена (это не сообщение клиента).", "Новое сообщение клиента", "Получено новое сообщение", "Ошибка уведомления"], "en": ["🔔", "Notifications", "Staff notifications", "Enable browser notifications and test the sound. Staff can receive new-message alerts after signing in. Keep this tab open.", "Enable notifications and sound", "Test notifications", "Close", "Browser notifications", "Allowed", "Blocked", "Not allowed", "Not supported", "Chat monitoring requires Supabase permissions.", "Notification test", "Test successful (not a customer message).", "New customer message", "A customer sent a message", "Notification error"], "zh": ["🔔", "通知", "员工通知设置", "开启浏览器通知并测试提示音。员工登录后可接收新消息通知，请保持此网页开启。", "开启通知及声音", "测试通知", "关闭", "浏览器通知", "已允许", "已屏蔽", "未允许", "不支持", "聊天消息监控需要 Supabase 权限。", "测试通知", "测试成功（非客户消息）。", "新客户消息", "客户发来新消息", "通知失败"]};
+ const words=()=>translations[document.documentElement.lang]||translations.en;
+ const state=()=>{const w=words();const support=('Notification' in window);status.textContent=w[7]+': '+(support?({granted:w[8],denied:w[9],default:w[10]}[Notification.permission]||Notification.permission):w[11])+' · '+w[12];};
+ function localize(){const w=words();btn.textContent=w[0];btn.title=w[1];btn.setAttribute('aria-label',w[1]);panel.setAttribute('aria-label',w[2]);panel.querySelector('h3').textContent=w[2];panel.querySelector('p').textContent=w[3];['czEnableNotice','czTestNotice','czCloseNotice'].forEach((id,i)=>document.getElementById(id).textContent=w[4+i]);state();}
+ new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});localize();
 
  const tone=()=>{if(!audioEnabled)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.08,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.22);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.24);o.onended=()=>c.close()}catch(e){console.warn('Sound unavailable',e)}};
 
- const send=(title,message)=>{tone();if('Notification'in window&&Notification.permission==='granted'){try{const n=new Notification(title,{body:message,tag:'cz-test'});n.onclick=()=>{window.focus();n.close()}}catch(e){status.textContent='系統通知失敗：'+e.message}}};
+ const send=(title,message)=>{tone();if('Notification'in window&&Notification.permission==='granted'){try{const n=new Notification(title,{body:message,tag:'cz-test'});n.onclick=()=>{window.focus();n.close()}}catch(e){status.textContent=words()[17]+': '+e.message}}};
 
  btn.addEventListener('click',()=>{panel.hidden=!panel.hidden;state()});
 
@@ -1137,13 +1150,13 @@ footer .footerbrand {
 
  document.getElementById('czEnableNotice').addEventListener('click',async()=>{audioEnabled=true;if('Notification'in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){status.textContent=e.message}}state()});
 
- document.getElementById('czTestNotice').addEventListener('click',()=>{audioEnabled=true;send('CARATZON.COM · 測試通知','通知測試成功（這不是客人訊息）');state()});
+ document.getElementById('czTestNotice').addEventListener('click',()=>{audioEnabled=true;send('CARATZON.COM · '+words()[13],words()[14]);state()});
 
  // Existing chat code may call this AFTER validating staff identity and a real new customer message.
 
  // Do not invoke for public visitors, historical messages, or staff messages.
 
- window.caratzonStaffNotify=(message)=>send('CARATZON.COM · 新客人訊息',String(message||'有客人發來新訊息').slice(0,120));
+ window.caratzonStaffNotify=(message)=>send('CARATZON.COM · '+words()[15],String(message||words()[16]).slice(0,120));
 
  state();
 
@@ -1177,7 +1190,7 @@ footer .footerbrand {
 
       p.style.cssText='padding:9px 12px;margin:8px 0;background:#f3f6f2;border:1px solid #d8e4d4;color:#32513b;font-size:13px';
 
-      p.textContent='🔔 通知 V3：介面已載入，正在確認 Staff 訊息監察…';
+      p.textContent=({zh:'🔔 通知：正在检查员工消息监控…',en:'🔔 Notifications: checking staff message monitor…',ru:'🔔 Уведомления: проверка мониторинга сообщений…'}[document.documentElement.lang]);
 
       content.insertBefore(p,content.firstChild);
 
@@ -1281,7 +1294,7 @@ footer .footerbrand {
 
   const dict={
 
-    zh:{title:'聊聊你的珠寶訂製計劃',intro:'不需要一開始就準備好所有細節。告訴我們你的想法，也可以附上參考圖片，我們會透過 Email 跟你討論下一步。',company:'你的公司或品牌（選填）',person:'我們可以怎樣稱呼你？ *',email:'Your email for our reply *',contact:'其他聯絡方式（選填）',service:'你想做哪類訂製？ *',quantity:'大概需要多少件？（選填）',message:'說說你的想法或想製作的款式 *',attachments:'有設計圖或參考照片嗎？歡迎附上（最多 3 張，合共 10MB）',file1:'圖片 1（選填）',file2:'圖片 2（選填）',file3:'圖片 3（選填）',consent:'我同意將聯絡資料及設計檔案提供予 CARATZON.COM 作本次報價及跟進。',send:'送出我的訂製需求 ↗',note:'送出後會開啟 FormSubmit 確認頁面。圖片會經這項第三方服務轉寄給我們；需要保密協議保障的設計，請先不要上傳。',invalid:'只接受 JPG / PNG 圖片，總大小不可超過 10MB。'},
+    zh:{title:'聊聊您的珠宝定制计划',intro:'告诉我们您的想法，也可以附上参考图片，我们会通过电子邮件与您讨论下一步。',company:'公司或品牌（选填）',person:'联系人 *',email:'电子邮箱 *',contact:'其他联系方式（选填）',service:'需要哪类定制服务？ *',quantity:'预计数量（选填）',message:'描述您的设计想法或要求 *',attachments:'上传设计图或参考照片（最多 3 张，共 10MB）',file1:'图片 1（选填）',file2:'图片 2（选填）',file3:'图片 3（选填）',consent:'我同意 CARATZON.COM 使用联系资料及设计文件处理本次报价与跟进。',send:'提交定制需求 ↗',note:'提交后将打开 FormSubmit 确认页面。图片通过该第三方服务转发；需要保密协议保护的设计请暂勿上传。',invalid:'仅接受 JPG / PNG 图片，总大小不得超过 10MB。'},
 
     en:{title:'Tell Us About Your Jewelry Idea',intro:'No need to have every detail ready. Tell us what you have in mind, and add reference photos if you like. We’ll follow up by email.',company:'Company or brand (optional)',person:'What should we call you? *',email:'Your email for our reply *',contact:'Another way to reach you (optional)',service:'What kind of help do you need? *',quantity:'Approximate quantity (optional)',message:'Tell us about your idea or design *',attachments:'Have sketches or reference photos? Add up to 3 images (10MB total)',file1:'Image 1 (optional)',file2:'Image 2 (optional)',file3:'Image 3 (optional)',consent:'I agree that CARATZON.COM may use my contact details and design files to respond to this enquiry.',send:'Send My Project Idea ↗',note:'You’ll be taken to a FormSubmit confirmation page. Images pass through this third-party service, so please don’t upload designs requiring an NDA yet.',invalid:'Please use JPG / PNG images only, 10MB total maximum.'},
 
@@ -1299,7 +1312,7 @@ footer .footerbrand {
 
     const getLang=()=>dict[(document.documentElement.lang||'en').slice(0,2)]||dict.en;
 
-    function translate(){const t=getLang();form.querySelectorAll('[data-cz-oem]').forEach(el=>{el.textContent=t[el.dataset.czOem]||'';});document.getElementById('cz-oem-form-title').textContent=t.title;document.getElementById('cz-oem-form-intro').textContent=t.intro;}
+    function translate(){const t=getLang();form.querySelectorAll('[data-cz-oem]').forEach(el=>{el.textContent=t[el.dataset.czOem]||'';});document.getElementById('cz-oem-form-title').textContent=t.title;document.getElementById('cz-oem-form-intro').textContent=t.intro;form.elements.message.placeholder=({zh:'例如：耳环、铜材质、镀银、300 件',en:'e.g. earrings, copper, silver plating, 300 pieces',ru:'Например: серьги, медь, серебряное покрытие, 300 шт.'})[document.documentElement.lang]||'';}
 
     function validate(){
 
@@ -1338,33 +1351,7 @@ footer .footerbrand {
 </script>
 
 <!-- CARATZON B2B hero copy across RU / EN / 中文 -->
-<script id="cz-b2b-hero-copy">
-(() => {
-  const title = document.querySelector('.hero [data-t="hero"]');
-  const subtitle = document.querySelector('.hero [data-t="subtitle"]');
-  if (!title || !subtitle) return;
-  const copies = {
-    zh: {title:'您的品牌故事，<br><i>从这里开始。</i>', subtitle:'专注珠宝批发与 OEM / ODM 定制，为品牌、零售商及批发客户提供具竞争力的款式、稳定品质与灵活合作方案。'},
-    en: {title:'Your Brand Story<br><i>Starts Here.</i>', subtitle:'Specializing in jewelry wholesale and OEM / ODM customization, we offer competitive collections, consistent quality, and flexible partnerships for brands, retailers, and wholesale buyers.'},
-    ru: {title:'История вашего бренда<br><i>начинается здесь.</i>', subtitle:'Оптовые поставки украшений и OEM / ODM производство: актуальный ассортимент, стабильное качество и гибкие условия сотрудничества для брендов, магазинов и оптовых покупателей.'}
-  };
-  let applying = false;
-  function sync() {
-    if (applying) return;
-    const text = title.textContent + ' ' + subtitle.textContent;
-    const lang = /[一-龥]/.test(text) ? 'zh' : /[А-яЁё]/.test(text) ? 'ru' : 'en';
-    const c = copies[lang];
-    if (title.innerHTML === c.title && subtitle.textContent === c.subtitle) return;
-    applying = true;
-    if (title.innerHTML !== c.title) title.innerHTML = c.title;
-    if (subtitle.textContent !== c.subtitle) subtitle.textContent = c.subtitle;
-    applying = false;
-  }
-  new MutationObserver(sync).observe(title, {subtree:true,childList:true,characterData:true});
-  new MutationObserver(sync).observe(subtitle, {subtree:true,childList:true,characterData:true});
-  sync();
-})();
-</script>
+
 
 <script id="cz-catalog-sidebar-script">
 (() => {
@@ -1527,7 +1514,7 @@ zh:['咨询此商品','联系方式 *','联系资料 *','请输入消息 *','发
 en:['Product enquiry','Contact method *','Your contact details *','Your message *','Send enquiry ↗','Select contact method','Ask us about specifications, materials, lead time or a quote.','Sending…','Your enquiry has been sent. We will get back to you.','Could not send. Please try again.','We will reply using the contact method you provide. This is not an order or payment.'],
 ru:['Запрос по товару','Способ связи *','Ваши контакты *','Сообщение *','Отправить запрос ↗','Выберите способ связи','Уточните размер, материал, сроки или стоимость.','Отправка…','Запрос отправлен. Мы свяжемся с вами.','Не удалось отправить. Попробуйте ещё раз.','Мы ответим указанным вами способом. Отправка запроса не является заказом или оплатой.']};
 function texts(){const l=(document.documentElement.lang||'zh').slice(0,2).toLowerCase();return translations[l]||translations.en;}
-function paint(){const t=texts();['czgp-title','czgp-channel-label','czgp-contact-label','czgp-message-label','czgp-submit'].forEach((id,i)=>document.getElementById(id).textContent=t[i]);form.querySelector('option[value=""]').textContent=t[5];document.getElementById('czgp-message').placeholder=t[6];document.getElementById('czgp-note').textContent=t[10];}
+function paint(){const t=texts();['czgp-title','czgp-channel-label','czgp-contact-label','czgp-message-label','czgp-submit'].forEach((id,i)=>document.getElementById(id).textContent=t[i]);form.querySelector('option[value=""]').textContent=t[5];document.getElementById('czgp-message').placeholder=t[6];document.getElementById('czgp-note').textContent=t[10];form.querySelector('option[value="Phone"]').textContent=({zh:'电话',en:'Phone',ru:'Телефон'})[document.documentElement.lang]||'Phone';dlg.querySelector('.czgp-kicker').textContent=({zh:'CARATZON.COM / 产品咨询',en:'CARATZON.COM / PRODUCT ENQUIRY',ru:'CARATZON.COM / ЗАПРОС ПО ТОВАРУ'})[document.documentElement.lang];}
 window.CARATZON_openGuestProductEnquiry=sku=>{
  const p=(typeof products!=='undefined'&&Array.isArray(products))?products.find(x=>x.sku===sku):null;
  if(!p)return;
@@ -1608,9 +1595,12 @@ form.addEventListener('submit',async e=>{
  finally{submit.disabled=false;submit.textContent=t[4];}
 });
 window.addEventListener('caratzon:auth',paint);
-document.getElementById('langBtn')?.addEventListener('click',()=>setTimeout(paint,0));paint();
+new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});paint();
 })();
 </script>
 
+<script id="cz-language-layout-v1">(()=>{const root=document.documentElement;function update(){const l=root.lang;const words={zh:['线上珠宝展厅','购物袋','关闭','产品详情'],en:['ONLINE JEWELRY SHOWROOM','Shopping bag','Close','Product details'],ru:['ШОУРУМ УКРАШЕНИЙ','Корзина','Закрыть','Описание товара']}[l];if(!words)return;document.querySelector('.brand small').textContent=words[0];document.getElementById('cartBtn').setAttribute('aria-label',words[1]);['v9Close','czgp-close','zoomClose','closeCart','memberClose'].forEach(id=>document.getElementById(id)?.setAttribute('aria-label',words[2]));document.getElementById('v9Detail').setAttribute('aria-label',words[3]);}
+function start(){update();new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['lang']});const header=document.querySelector('.header');const measure=()=>root.style.setProperty('--cz-header-height',header.offsetHeight+'px');measure();if('ResizeObserver' in window)new ResizeObserver(measure).observe(header);window.addEventListener('resize',measure);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();</script>
 </body></html>
 

@@ -9,10 +9,10 @@ zh:{shipping:"收货及联络资料",country:"配送国家 *",city:"城市 *",re
 };
 const form=document.getElementById('checkout'),button=document.getElementById('submitBtn'),status=document.getElementById('submitMsg');
 if(!form||!button)return;
-const langNow=()=>['ru','en','zh'].includes(localStorage.getItem('caratzon-lang'))?localStorage.getItem('caratzon-lang'):'ru';
+const langNow=()=>['ru','en','zh'].includes(document.documentElement.lang)?document.documentElement.lang:'en';
 const refresh=()=>{const w=words[langNow()];document.querySelectorAll('[data-store]').forEach(n=>{n.textContent=w[n.dataset.store]||''});button.textContent=w.submit;document.querySelector('.tiny[data-t="noPayment"]')?.replaceChildren(document.createTextNode(w.paymentPending));};
 refresh();
-document.getElementById('langBtn')?.addEventListener('click',()=>setTimeout(refresh,0));
+document.getElementById('langBtn')?.addEventListener('change',()=>setTimeout(refresh,0));
 /* app.js uses form.onsubmit; replace only that handler while retaining catalog/cart behaviour */
 form.onsubmit=async function(event){
 event.preventDefault();
