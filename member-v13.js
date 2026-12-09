@@ -39,6 +39,69 @@ checkout.prepend(lock);
 const submitButton=$('submitBtn');
 if(submitButton)submitButton.disabled=true;
 // Override legacy FormSubmit handler. This is a UX control only; the Edge Function enforces auth independently.
+
+// CARATZON order confirmation: only called following a confirmed server response.
+function showOrderConfirmation(orderId){
+ const translations={
+ zh:{title:'订单已成功提交',lead:'感谢您选择 Caratzon.com！我们已收到您的订单，将尽快与您联系，确认商品库存、最终金额、配送及付款安排。',id:'您的订单编号',copy:'复制编号',copied:'已复制',manual:'请选中编号进行复制',missing:'订单编号暂未返回，请联系客服核实。',contact:'如您对订单有任何疑问，欢迎通过微信或 WhatsApp 联系我们。为便于查询，敬请提供您的订单编号。我们将竭诚为您服务。',scan:'扫码添加或长按保存二维码',done:'继续浏览',close:'关闭',note:'订单待确认，尚未扣款。'},
+ en:{title:'Order submitted successfully',lead:'Thank you for choosing Caratzon.com. We have received your order and will be in touch shortly to confirm availability, the final total, shipping and payment arrangements.',id:'Your order ID',copy:'Copy ID',copied:'Copied',manual:'Please select the ID to copy it.',missing:'The order ID was not returned. Please contact our team for assistance.',contact:'Should you have any questions about your order, please feel free to contact us via WeChat or WhatsApp. Kindly quote your order ID so we can assist you more efficiently. We look forward to helping you.',scan:'Scan or press and hold to save the QR code',done:'Continue browsing',close:'Close',note:'Pending confirmation. No payment has been taken.'},
+ ru:{title:'Заказ успешно отправлен',lead:'Благодарим вас за выбор Caratzon.com! Мы получили ваш заказ и в ближайшее время свяжемся с вами, чтобы подтвердить наличие товаров, итоговую сумму, условия доставки и оплаты.',id:'Номер вашего заказа',copy:'Копировать номер',copied:'Скопировано',manual:'Выделите номер, чтобы скопировать его.',missing:'Номер заказа не был получен. Пожалуйста, обратитесь в службу поддержки.',contact:'Если у вас возникнут вопросы по заказу, пожалуйста, свяжитесь с нами через WeChat или WhatsApp. Укажите номер вашего заказа, чтобы мы могли быстрее вам помочь. Будем рады вам помочь!',scan:'Отсканируйте QR-код или сохраните его долгим нажатием',done:'Продолжить просмотр',close:'Закрыть',note:'Заказ ожидает подтверждения. Оплата не списана.'}
+ };
+ const c=translations[language()];
+ const id=typeof orderId==='string'||typeof orderId==='number'?String(orderId).trim():'';
+ document.getElementById('cz-order-confirmation')?.remove();
+ if(!document.getElementById('cz-order-confirmation-style')){
+   const style=document.createElement('style');style.id='cz-order-confirmation-style';
+   style.textContent=`
+   #cz-order-confirmation{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(540px,calc(100% - 24px));max-width:calc(100% - 24px);max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border:1px solid #ded4ca;padding:0;border-radius:12px;background:#fdfbf7;color:#342a25;z-index:2147483647;font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;box-shadow:0 18px 70px #0004;}
+   #cz-order-confirmation:not([open]){display:none}
+   #cz-order-confirmation::backdrop{background:rgba(30,23,19,.62)}
+   #cz-order-confirmation.cz-order-fallback{box-shadow:0 0 0 100vmax #1e1713a0}
+   #cz-order-confirmation *{box-sizing:border-box}
+   #cz-order-confirmation .czoc-body{position:relative;padding:28px 24px 24px}
+   #cz-order-confirmation .czoc-close{position:absolute;top:12px;right:12px;border:1px solid #dfd6cc;border-radius:50%;width:34px;height:34px;background:#fff;color:#342a25;cursor:pointer;font:21px/1 system-ui}
+   #cz-order-confirmation .czoc-mark{display:grid;place-items:center;margin:0 auto 10px;width:48px;height:48px;border:1px solid #b8c4af;border-radius:50%;color:#42633c;background:#edf2e9;font-size:27px}
+   #cz-order-confirmation h2{margin:0 16px 10px;color:#342a25;font:500 clamp(22px,4.5vw,30px)/1.2 Georgia,"Times New Roman",serif;letter-spacing:0}
+   #cz-order-confirmation p{margin:8px 0;color:#665950;font-size:14px;line-height:1.6}
+   #cz-order-confirmation .czoc-order{margin:17px 0 13px;padding:12px;border:1px solid #e4dad0;background:#f3eee8;border-radius:6px}
+   #cz-order-confirmation .czoc-label{color:#665950;font-size:12px}
+   #cz-order-confirmation .czoc-id{display:block;user-select:all;overflow-wrap:anywhere;font-size:17px;font-weight:650;color:#342a25;margin:5px 0 8px}
+   #cz-order-confirmation .czoc-copy{padding:6px 12px;background:#fff;border:1px solid #b9a99a;border-radius:4px;color:#342a25;font:13px system-ui;cursor:pointer}
+   #cz-order-confirmation .czoc-note{font-size:12px;color:#76665c}
+   #cz-order-confirmation .czoc-qr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px auto 8px;max-width:360px}
+   #cz-order-confirmation .czoc-qr figure{margin:0;padding:8px;background:white;border:1px solid #e7e0d8;border-radius:6px;min-width:0}
+   #cz-order-confirmation .czoc-qr img{display:block;width:100%;max-width:155px;height:auto;aspect-ratio:1;object-fit:contain;margin:0 auto}
+   #cz-order-confirmation figcaption{margin-top:5px;color:#342a25;font:600 13px system-ui}
+   #cz-order-confirmation .czoc-done{width:100%;margin-top:14px;padding:12px 10px;border:0;border-radius:4px;background:#352923;color:white;font:600 14px system-ui;cursor:pointer}
+   @media(max-width:380px){#cz-order-confirmation .czoc-body{padding:22px 13px 16px}#cz-order-confirmation .czoc-qr{gap:8px}#cz-order-confirmation .czoc-qr figure{padding:5px}}
+   `;
+   document.head.append(style);
+ }
+ const dialog=document.createElement('dialog');dialog.id='cz-order-confirmation';
+ dialog.setAttribute('aria-labelledby','czoc-title');dialog.setAttribute('aria-modal','true');
+ dialog.innerHTML='<div class="czoc-body"><button type="button" class="czoc-close">×</button><div class="czoc-mark" aria-hidden="true">✓</div><h2 id="czoc-title"></h2><p class="czoc-lead"></p><div class="czoc-order"><div class="czoc-label"></div><strong class="czoc-id"></strong><button class="czoc-copy" type="button"></button><div class="czoc-copy-status" role="status"></div></div><p class="czoc-note"></p><p class="czoc-contact"></p><div class="czoc-qr"><figure><img src="caratzon-wechat-qr.png" alt="WeChat QR code"><figcaption>WeChat</figcaption></figure><figure><img src="caratzon-whatsapp-qr.png" alt="WhatsApp QR code"><figcaption>WhatsApp</figcaption></figure></div><p class="czoc-scan czoc-note"></p><button type="button" class="czoc-done"></button></div>';
+ const q=sel=>dialog.querySelector(sel);
+ q('h2').textContent=c.title;q('.czoc-lead').textContent=c.lead;
+ q('.czoc-label').textContent=c.id;q('.czoc-id').textContent=id||c.missing;
+ q('.czoc-note').textContent=c.note;q('.czoc-contact').textContent=c.contact;
+ q('.czoc-scan').textContent=c.scan;q('.czoc-done').textContent=c.done;
+ q('.czoc-close').setAttribute('aria-label',c.close);
+ const copyButton=q('.czoc-copy');copyButton.textContent=c.copy;copyButton.hidden=!id;
+ if(!id)copyButton.style.display='none';
+ copyButton.addEventListener('click',async()=>{
+   try{await navigator.clipboard.writeText(id);copyButton.textContent=c.copied;q('.czoc-copy-status').textContent='';}
+   catch(e){const selection=window.getSelection();const range=document.createRange();range.selectNodeContents(q('.czoc-id'));selection.removeAllRanges();selection.addRange(range);q('.czoc-copy-status').textContent=c.manual;}
+ });
+ const previousFocus=$('cartBtn');
+ const dispose=()=>{dialog.remove();previousFocus?.focus();};
+ const close=()=>{if(typeof dialog.close==='function'&&dialog.open){dialog.close();}dispose();};
+ q('.czoc-close').addEventListener('click',close);q('.czoc-done').addEventListener('click',close);
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+ document.body.append(dialog);
+ if(typeof dialog.showModal==='function'){dialog.showModal();}else{dialog.setAttribute('open','');dialog.classList.add('cz-order-fallback');dialog.setAttribute('role','dialog');}
+ q('.czoc-done').focus({preventScroll:true});
+}
+
 checkout.onsubmit=async e=>{
  e.preventDefault();e.stopImmediatePropagation();
  if(!current){open();$('submitMsg').textContent=tr('locked');return}
@@ -50,7 +113,7 @@ checkout.onsubmit=async e=>{
  const lines=products.filter(p=>cart[p.sku]>0).map(p=>({sku:p.sku,quantity:cart[p.sku]}));if(!lines.length)return;
  const f=checkout.elements;
  const payload={items:lines,name:f.customer_name.value.trim(),contact:f.contact.value.trim(),notes:f.notes.value.trim(),shipping:{country:f.shipping_country.value,city:f.shipping_city.value,region:f.shipping_region.value,address:f.shipping_address.value,postal:f.shipping_postal.value}};
- try{$('submitMsg').textContent='...';const {data,error}=await client.functions.invoke('place-order',{body:payload});if(error)throw error;if(!data?.success)throw Error(data?.error||'Order not accepted');$('submitMsg').textContent=tr('orderok')+' #'+data.order_id;$('submitMsg').style.color='#38734e';cart={};saveCart();checkout.reset()}
+ try{$('submitMsg').textContent='...';const {data,error}=await client.functions.invoke('place-order',{body:payload});if(error)throw error;if(!data?.success)throw Error(data?.error||'Order not accepted');const confirmedId=data.order_id??data.id;$('submitMsg').textContent=tr('orderok')+(confirmedId!=null?' #'+confirmedId:'');$('submitMsg').style.color='#38734e';cart={};saveCart();checkout.reset();try{if(typeof showCart==='function')showCart(false);showOrderConfirmation(confirmedId)}catch(uiError){console.warn('Order accepted; confirmation dialog could not open',uiError)}}
  catch(err){$('submitMsg').textContent=tr('backend')+' '+(err?.message||'');$('submitMsg').style.color='#a44738'}
 };
 // Older app.js periodically disables button based on cart content. Preserve hard lock until backend and sign-in configured.
