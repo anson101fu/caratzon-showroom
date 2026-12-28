@@ -172,3 +172,159 @@ function customize(p){
 
 repaint();
 })();
+;(()=>{
+const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),fs=document.getElementById('fs');
+fs.before(host);
+const $=id=>root.getElementById(id),all=q=>Array.from(root.querySelectorAll(q)),T=s=>s.split('|')[({zh:0,en:1,ru:2})[document.documentElement.lang]||0]||s.split('|')[0];
+const choices={
+ angle:['拍攝角度|Camera angle|Ракурс','原圖角度|Original|Исходный','正面平視|Eye level|Прямо','45° 斜俯拍|45° high angle|Сверху 45°','90° 正俯拍|Top down|Сверху 90°','低角度仰拍|Low angle|Снизу','側面輪廓|Side profile|Профиль'],
+ shot:['景別|Framing|План','全貌|Full shot|Общий','近景|Close-up|Крупный','微距細節|Macro|Макро'],
+ move:['運鏡|Motion|Движение','固定鏡頭|Locked off|Статика','緩慢推近|Push in|Наезд','緩慢拉遠|Pull back|Отъезд','向右橫移|Track right|Вправо','向左橫移|Track left|Влево','小幅環繞|Subtle orbit|По дуге'],
+ light:['光線方向|Lighting|Свет','柔光箱|Softbox|Софтбокс','左側窗光|Left window|Слева','右側硬光|Right hard key|Справа','逆光勾邊|Rim light|Контровой','頂部聚光|Top spotlight|Сверху'],
+ mood:['場景|Scene|Сцена','象牙白棚景|Ivory studio|Светлая студия','黑色絲絨|Black velvet|Чёрный бархат','暖色砂岩|Warm sandstone|Песчаник','冷灰鏡面|Cool mirror|Зеркало'],
+ focus:['構圖重心|Focus point|Композиция','中央|Centre|По центру','左側|Left|Слева','右側|Right|Справа','上方|Upper|Сверху','下方|Lower|Снизу']
+};
+const ranges={ev:['曝光|Exposure|Экспозиция',-1,1,.1,' EV'],temp:['色溫|Temperature|Температура',3200,6800,100,' K'],power:['光比強度|Light contrast|Контраст света',0,100,1,'%'],seconds:['鏡頭時長|Duration|Длительность',2,5,1,' s']};
+let frame=0,running=false,busy=false,elapsed=0,selected=0,shots=[],source='',photo=new Image(),gallery=[],saved=null;
+const el=(name,attrs={})=>Object.assign(document.createElement(name),attrs);
+const dimensions=()=>[[720,1280],[1280,720],[960,960]][$('ratio').selectedIndex];
+function ui(){
+root.innerHTML=`<style>
+:host{display:block;width:min(1420px,94%);margin:0 auto 42px;font:14px/1.55 system-ui,sans-serif;color:#28392f;--dark:#173a31;--edge:#dddcd4} :host([hidden]){display:none}*{box-sizing:border-box}button,input,textarea,select{font:inherit;color:inherit}button,select,input[type=range]{cursor:pointer}button,select,input:not([type=range]),textarea{border:1px solid var(--edge);border-radius:6px;padding:9px 11px;background:#fff;min-width:0}button:hover,button.on{border-color:#987245;background:#faf3e4}button:disabled{opacity:.5;cursor:wait}button.primary{background:var(--dark);color:white;border-color:var(--dark)}.row,header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin:20px 0}h2{font:500 clamp(23px,3vw,34px) Georgia,serif;margin:0}small,.sub{font-size:12px;color:#647068}b.tag{font:12px Georgia;letter-spacing:2px;color:#996631}.layout{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(340px,1fr);gap:20px;align-items:start}.viewer{background:#142620;color:white;padding:16px;border-radius:12px}.screen{display:grid;place-items:center;height:clamp(320px,47vh,555px);margin:12px 0;background:#0b1613;border-radius:6px;overflow:hidden}canvas{display:block;max-height:100%;max-width:100%;object-fit:contain;height:100%;width:100%}.transport{display:flex;align-items:center;gap:12px;font:13px monospace}.viewer button{background:transparent;color:#f5ddae;border:1px solid #5c7063}.viewer .row{justify-content:space-between;font:12px monospace;color:#f1d6a8}input[type=range]{accent-color:#b5915b;width:100%;margin:5px 0;min-width:0}#time{white-space:nowrap}article{padding:20px;border:1px solid var(--edge);background:#fff;border-radius:12px}label{display:block;font-size:13px;font-weight:500}select,textarea,label input{display:block;width:100%;margin-top:5px;font-weight:400}textarea{resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 15px;margin:14px 0}.grid>*{min-width:0}output{float:right;color:#926130}#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#tabs button{text-align:left;min-width:0;overflow-wrap:anywhere}#tabs button.on{box-shadow:inset 0 -3px #ad8247}#tabs strong{font:21px Georgia;color:#9e713f;display:block}.tools{margin:14px 0}.tools button{flex:1}#gallery{display:flex;gap:7px;overflow:auto;margin:10px 0}#gallery button{padding:3px}#gallery img{width:64px;height:64px;object-fit:contain;display:block}#sku{flex:1;width:130px}hr{border:0;border-top:1px solid var(--edge);margin:17px 0}summary{cursor:pointer;padding:7px 0}#status{color:#8c4d20;overflow-wrap:anywhere}a{color:var(--dark)}#desc{margin-top:8px}#editor{border:0;padding:0;margin:0;min-width:0}#canvasbox{min-width:0}.sub{margin:8px 0}video{width:100%;max-height:350px;background:black}#art{width:100%;margin:8px 0}.wide{flex:1}#ratio{width:auto;margin:0}#models{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:810px){.layout{grid-template-columns:1fr}.screen{height:360px}article{padding:13px}.viewer{padding:10px}#tabs button{padding:8px;font-size:12px}.grid{gap:10px}select{padding:8px 4px}header{margin-top:12px}.tools{gap:6px}.tools button{font-size:13px}}
+</style>
+<header><div><b class="tag">06　 /　 QILIN STUDIO</b><h2>${T('AI 首飾短片工作室|AI jewellery film studio|ИИ-студия украшений')}</h2></div><div class="row"><select id="ratio" aria-label="Format"><option>9:16 · Reels</option><option>16:9 · YouTube</option><option>1:1 · Feed</option></select><button id="cover">${T('下載封面|Cover JPG|Обложка')}</button></div></header>
+<div class="layout"><div id="canvasbox"><div class="viewer"><div class="row"><span>CARATZON.COM　 /　 <span id="num"></span></span><span id="size"></span></div><div class="screen"><canvas id="film"></canvas></div><div class="transport"><button id="play" aria-label="Play / Pause">▶</button><input type="range" aria-label="Timeline" id="seek" min="0" step=".01"><span id="time"></span></div></div>
+<div id="tabs"></div><div class="sub">${T('按分鏡逐個調整。預覽使用原相裁切、運鏡和模擬光效。新視角、環繞及場景重建由 AI 處理。|Select a shot to edit. Preview uses crops, motion and simulated lighting. New viewpoints, orbit and scenes require AI.|Выберите план. Предпросмотр использует кадрирование и свет. Новые ракурсы, облёт и сцены создаёт ИИ.')}</div>
+<div class="row tools"><button id="record" class="primary">${T('匯出相片短片|Export photo film|Экспорт слайд-шоу')}</button><button id="job">${T('下載 AI 製作單|Download AI job|Скачать задание ИИ')}</button></div>
+<p id="status" role="status"></p><div id="result"></div>
+<details open><summary>${T('本機 AI 生成 · 4090|Local AI render · 4090|Локальная генерация · 4090')}</summary><p class="sub">${T('限已安裝工作室的電腦。啟動 Start.cmd，輸入本次配對碼，影片會儲存在本機 Videos / Qilin。|Start Start.cmd on this PC. Enter the pairing code. Output in Videos / Qilin.|На этом ПК запустите Start.cmd. Введите код. Результат в Videos / Qilin.')}</p><div class="row"><input class="wide" type="password" autocomplete="off" id="pin" placeholder="${T('本機配對碼|Pairing code|Код')}"><button class="primary" id="generate">${T('生成 AI 影片|Generate AI film|Создать видео')}</button></div><p id="report" role="status" style="overflow-wrap:anywhere"></p></details><details><summary>${T('如何生成 AI 影片？|How to render AI video|Как создать ИИ-видео')}</summary><div class="sub">${T('下載製作單後，交給工作室或將 JSON 拖到 4090 電腦的 Render.cmd。製作單包含圖片及分鏡，請只分享有權使用的素材。網頁不會自動上傳或扣費。|Send the job to the studio or drop the JSON on Render.cmd on the rendering PC. Includes images and shots. Use authorised images. No automatic upload or charge.|Передайте JSON студии или перетащите на Render.cmd на рабочем ПК. Внутри фото и планы. Используйте свои материалы. Нет автоматической отправки или оплаты.')}</div></details>
+<details><summary>${T('檢視分鏡指令|Shot prompts|Промпты')}</summary><div id="models"></div></details></div>
+<article><fieldset id="editor"><div class="row"><b class="wide">${T('產品素材|Product image|Изображение')}</b><button id="upload">${T('＋ 上載相片|＋ Upload|＋ Загрузить')}</button><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+<input id="art" type="search" placeholder="${T('輸入 SKU 或品名|SKU or product name|Артикул или название')}"><select id="sku" style="width:100%" aria-label="Product"></select><div id="gallery"></div><small id="name"></small>
+<hr><div class="row" id="looks">${['柔光精品|Soft studio|Мягкий свет','暗調奢華|Low key|Тёмный фон','暖陽特寫|Sunlit|Тёплый свет'].map((v,i)=>'<button data-look="'+i+'">'+T(v)+'</button>').join('')}</div>
+<div id="desc"></div><div class="grid">${Object.entries(choices).map(([k,v])=>'<label>'+T(v[0])+'<select id="'+k+'">'+v.slice(1).map(s=>'<option>'+T(s)+'</option>').join('')+'</select></label>').join('')}
+${Object.entries(ranges).map(([k,[s,min,max,step]])=>'<label>'+T(s)+'<output id="o'+k+'"></output><input id="'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'"></label>').join('')}</div>
+<label>${T('此鏡字幕 · 可留空|Caption · optional|Подпись')}<input id="caption" maxlength="52"></label>
+<label style="margin-top:12px">${T('此鏡 AI 導演指示|AI direction for this shot|Указания для ИИ')}<textarea id="note" rows="2" maxlength="350" placeholder="${T('例如：光線由左至右掃過鏤空花紋|E.g. Sweep light across the engraving|Например, блик проходит по узору')}"></textarea></label>
+</fieldset></article></div>`;
+}
+const total=()=>shots.reduce((a,b)=>a+b.seconds,0),start=i=>shots.slice(0,i).reduce((a,b)=>a+b.seconds,0),status=t=>$('status').textContent=t;
+function preset(n){
+ shots=[0,1,2].map(i=>({angle:[0,2,1][i],shot:[0,2,0][i],move:[1,3,2][i],light:[[0,1,0],[3,2,3],[1,4,1]][n][i],mood:n,focus:0,ev:[0,-.4,.15][n],temp:[5300,4700,3900][n],power:[27,72,48][n],seconds:[3,3,4][i],caption:shots[i]?.caption??(i===2?'Caratzon.com':''),note:shots[i]?.note||''}));
+ all('[data-look]').forEach((b,i)=>b.classList.toggle('on',i===n));select(0)
+}
+function select(i){if(busy)return;pause();selected=i;const s=shots[i];for(const k in choices)$(k).selectedIndex=s[k];for(const k of [...Object.keys(ranges),'caption','note'])$(k).value=s[k];elapsed=start(i);sync()}
+function prompt(s){return ['Luxury jewellery commercial. Preserve exact silhouette, gemstone count, setting, colour, metal geometry and scale of the reference. No lettering, logos, new objects, people or cutaways.',...Object.entries(choices).map(([k,v])=>v[0].split('|')[1]+' '+v[s[k]+1].split('|')[1]),s.temp+' K, exposure '+s.ev+' EV, lighting contrast '+s.power+'%. Slow continuous motion, controlled reflections, realistic shadows.',s.note].join(' ')}
+function sync(){
+ for(const [k,v] of Object.entries(ranges))$('o'+k).value=shots[selected][k]+v[4];
+ $('desc').textContent='0'+(selected+1)+'　/　'+[T('展示輪廓|Silhouette|Силуэт'),T('突出細節|Detail|Детали'),T('品牌收尾|Signature|Финал')][selected];
+ $('tabs').replaceChildren();$('models').replaceChildren();
+ shots.forEach((s,i)=>{let b=el('button',{className:i===selected?'on':'',onclick:()=>select(i)});b.append(el('strong',{textContent:'0'+(i+1)}),start(i)+'–'+(start(i)+s.seconds)+'s · '+T(choices.shot[s.shot+1]));$('tabs').append(b);$('models').append(el('p',{textContent:'0'+(i+1)+'  '+prompt(s)}))});
+ $('seek').max=total();draw(elapsed)
+}
+function draw(t){
+ const i=t<start(1)?0:t<start(2)?1:2,s=shots[i],u=.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,(t-start(i))/s.seconds)));
+ let c=$('film'),[w,h]=dimensions();if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ let x=c.getContext('2d');x.fillStyle=['#f4f1eb','#121613','#dec6a6','#becbd2'][s.mood];x.fillRect(0,0,w,h);
+ if(photo.naturalWidth){
+ const m=Math.min(w,h),scale=m/Math.max(photo.naturalWidth,photo.naturalHeight),z=[.94,1.28,1.95][s.shot]*(1+(s.move===1?u:s.move===2?1-u:0)*.16);
+ let dx=([0,.19,-.19,0,0][s.focus]+(s.move===3?1:s.move===4?-1:s.move===5?.45:0)*(u-.5)*.18)*m;
+ let dy=[0,0,0,.2,-.2][s.focus]*m;
+ x.save();x.translate(w/2+dx,h/2+dy);x.scale(z*scale,z*scale);x.filter='brightness('+Math.pow(2,s.ev)+')';x.drawImage(photo,-photo.naturalWidth/2,-photo.naturalHeight/2);x.restore();
+ const g=x.createRadialGradient([.5,.1,.95,.5,.5][s.light]*w,[.45,.3,.36,.55,.05][s.light]*h,0,w/2,h/2,Math.max(w,h)*.72);
+ g.addColorStop(0,'rgba(255,247,220,'+s.power*.002+')');g.addColorStop(.52,'rgba(32,18,6,0)');g.addColorStop(1,'rgba(13,11,8,'+s.power*.009+')');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.globalAlpha=Math.abs(s.temp-5300)/11500;x.fillStyle=s.temp<5300?'#ff9724':'#528fff';x.fillRect(0,0,w,h);x.globalAlpha=1;
+ if(s.caption){let f=m*.05;x.font='500 '+f+'px Georgia, serif';while(x.measureText(s.caption).width>w*.88&&f>14)x.font='500 '+(--f)+'px Georgia, serif';x.textAlign='center';x.fillStyle='rgba(12,25,21,.79)';x.fillRect(0,h*.83,w,h*.105);x.fillStyle='#fff5dd';x.fillText(s.caption,w/2,h*.882+f*.32,w*.92)}
+ }
+ $('num').textContent='SHOT 0'+(i+1);$('time').textContent=t.toFixed(1)+' / '+total()+'s';$('seek').value=t;$('size').textContent=w+' × '+h;
+}
+function pause(){running=false;cancelAnimationFrame(frame);$('play').textContent='▶'}
+function play(done){
+ if(running){pause();return}
+ if(elapsed>=total())elapsed=0;
+ running=true;$('play').textContent='Ⅱ';let begin=performance.now()-elapsed*1000;
+ function tick(now){if(!running)return;elapsed=Math.max(0,Math.min(total(),(now-begin)/1e3));draw(elapsed);if(elapsed>=total()){pause();if(done)done()}else frame=requestAnimationFrame(tick)}
+ frame=requestAnimationFrame(tick)
+}
+function save(blob,name){let url=URL.createObjectURL(blob),a=el('a',{href:url,download:name});a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+function ready(){if(photo.naturalWidth&&!loading)return true;status(T('請先選相片|Choose an image first|Выберите фото'));return false}
+function job(send=false){
+ if(!ready())return;
+ let c=el('canvas'),s=Math.min(1,1536/Math.max(photo.width,photo.height));c.width=Math.round(photo.width*s);c.height=Math.round(photo.height*s);
+ let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(photo,0,0,c.width,c.height);
+ const payload=JSON.stringify({version:'QILIN-1',name:source,format:$('ratio').selectedIndex,reference:c.toDataURL('image/jpeg',.95),shots:shots.map(s=>({...s,prompt:prompt(s)}))});if(send===true)return payload;save(new Blob([payload],{type:'application/json'}),'Qilin-AI.json');
+ status(T('已建立製作單。將 JSON 拖到 Render.cmd 生成影片。|Drop the JSON on Render.cmd to render.|Перетащите JSON на Render.cmd.'))
+}
+let recorder,stream,abort=false;
+function lock(v){busy=v;for(let b of all('button,input,select,textarea'))b.disabled=v;$('record').disabled=false;$('record').textContent=v?T('取消匯出|Cancel|Отмена'):T('匯出相片短片|Export photo film|Экспорт слайд-шоу')}
+function record(){
+ if(busy){abort=true;pause();if(recorder.state!=='inactive')recorder.stop();return}
+ if(!ready())return;pause();elapsed=0;draw(0);abort=false;
+ try{
+ let mimeType=['video/mp4;codecs=avc1.42E01F','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!mimeType)throw Error();
+ stream=$('film').captureStream(25);recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:6000000});let parts=[];
+ recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+ recorder.onerror=()=>{abort=true;pause()};
+ recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());lock(false);if(abort||!parts.length){status(T('匯出已停止|Export stopped|Экспорт остановлен'));return}
+ let blob=new Blob(parts,{type:mimeType}),name='Caratzon.'+(mimeType.includes('mp4')?'mp4':'webm');if(saved)URL.revokeObjectURL(saved);saved=URL.createObjectURL(blob);
+ $('result').replaceChildren(el('video',{src:saved,controls:true,playsInline:true}),el('a',{href:saved,download:name,textContent:'↓ '+name}));status(T('已完成無聲相片短片，按下方連結下載。|Silent photo film ready. Download below.|Ролик без звука готов. Скачайте ниже.'))};
+ lock(true);status(T('匯出中，請保持頁面開啟。|Keep this tab active.|Не закрывайте вкладку.'));recorder.start();play(()=>{if(recorder.state==='recording')recorder.stop()})
+ }catch{stream?.getTracks().forEach(t=>t.stop());lock(false);status(T('此瀏覽器未能錄影，請用桌面 Chrome。|Try desktop Chrome.|Используйте Chrome на ПК.'))}
+}
+let seq=0,loading=false;
+async function load(src,name){
+ const id=++seq;loading=true;pause();let im=new Image();im.crossOrigin='anonymous';im.src=src;
+ try{await im.decode();if(id!==seq)return;if(!im.naturalWidth||im.naturalWidth*im.naturalHeight>40000000)throw Error();photo=im;source=name;$('name').textContent=name;elapsed=start(selected);status('');$('result').replaceChildren();draw(elapsed)}
+ catch{if(id===seq){photo=new Image();draw(0);status(T('圖片未能載入，請換一張相。|Choose another image.|Выберите другое фото.'))}}
+ finally{if(id===seq)loading=false}
+}
+function catalog(auto){
+ const q=$('art').value.toLowerCase().trim();const list=products.filter(p=>p.image&&[p.sku,p.zh,p.en,p.ru].join(' ').toLowerCase().includes(q));
+ $('sku').replaceChildren(...list.map(p=>new Option(p.sku+' · '+productTitle(p),p.sku)));
+ if(!auto&&list.length)$('sku').selectedIndex=-1;
+ $('gallery').replaceChildren(...list.slice(0,10).map(p=>{let b=el('button',{title:productTitle(p),onclick:()=>{$('sku').value=p.sku;choose()}});b.append(el('img',{src:p.image,alt:p.sku,loading:'lazy'}));return b}));
+ if(auto&&list.length&&!source&&!loading)choose();else if(!auto&&list.length===1)choose()
+}
+function choose(){let p=products.find(p=>p.sku===$('sku').value);if(p)load(p.image,p.sku+' · '+productTitle(p))}
+async function local(){
+ const key=$('pin').value.trim();if(!key){$('pin').focus();$('report').textContent=T('請先輸入配對碼|Enter the pairing code|Введите код');return}if(!ready())return;
+ const url='http://127.0.0.1:11446/',headers={'X-Qilin':key};
+ const btn=$('generate');btn.disabled=true;$('pin').value='';
+ const report=s=>$('report').textContent=s;
+ try{
+ let res=await fetch(url+'render',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:job(true)});
+ if(res.status===403)return report(T('配對碼錯誤|Invalid code|Неверный код'));
+ if(res.status===409)return report(T('已有任務進行中|Already rendering|Уже выполняется'));
+ if(!res.ok)throw Error();
+ report('Queued…');
+ for(;;){
+ await new Promise(r=>setTimeout(r,3000));
+ res=await fetch(url+'status',{headers});if(!res.ok)throw Error();
+ const st=await res.json();report(st.message||st.status);
+ if(st.status!=='running')break;
+ }
+ }catch{report(T('連線中斷。請查看本機 Start.cmd 視窗及瀏覽器本機網絡權限，先確認任務狀態再重試。|Check Start.cmd and browser local network access before retrying.|Проверьте Start.cmd и доступ к локальной сети.'))}
+ finally{btn.disabled=false}
+}
+
+function setup(){
+ ui();$('generate').onclick=local;preset(0);catalog(true);
+ $('sku').onchange=choose;$('art').oninput=()=>catalog(false);$('upload').onclick=()=>$('file').click();
+ $('file').onchange=()=>{let f=$('file').files[0];if(!f)return;if(f.size>15000000||!['image/jpeg','image/png','image/webp'].includes(f.type))return status('JPG / PNG / WebP · max 15 MB');let url=URL.createObjectURL(f);load(url,f.name).finally(()=>URL.revokeObjectURL(url));$('file').value='';$('sku').selectedIndex=-1};
+ for(let k of [...Object.keys(choices),...Object.keys(ranges),'caption','note'])$(k).oninput=()=>{pause();shots[selected][k]=choices[k]?$(k).selectedIndex:ranges[k]?+$(k).value:$(k).value;elapsed=start(selected);sync()};
+ all('[data-look]').forEach(b=>b.onclick=()=>preset(+b.dataset.look));
+ $('ratio').onchange=()=>draw(elapsed);$('seek').oninput=()=>{pause();draw(elapsed=+$('seek').value)};
+ $('play').onclick=()=>play();$('job').onclick=job;$('record').onclick=record;
+ $('cover').onclick=()=>{if(ready())$('film').toBlob(b=>save(b,'Caratzon-cover.jpg'),'image/jpeg',.96)};
+}
+let initialized=false,count=-1,language='';
+function update(){
+ host.hidden=!document.querySelector('#fn a.on[href="#6"]');
+ if(host.hidden){if(initialized&&running){if(busy)record();else pause()}return}
+ if(!initialized||(!busy&&language!==document.documentElement.lang)){if(initialized)pause();language=document.documentElement.lang;initialized=true;setup();count=products.length}
+ if(count!==products.length&&!busy){count=products.length;catalog(true)}
+}
+new MutationObserver(update).observe(document.getElementById('fn'),{childList:true});update();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy)record()})
+})();
