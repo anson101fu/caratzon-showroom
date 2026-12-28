@@ -193,87 +193,6 @@ let mode='guest';
 const collections={};
 const stages=()=>mode==='guest'?[T('主圖|Hero photo|Основное фото'),T('細節近照|Detail|Детали'),T('佩戴照|Worn view|На модели')]:[T('設計手稿|Sketch|Эскиз'),T('效果圖 / 細節|Render / detail|Визуализация'),T('成品或佩戴照|Finished piece|Готовое изделие')];
 function ref(i){return student?(artwork[i]||artwork.find(Boolean)):photo}
-let spec=[0,0,0,0],measure='',entries=[],ticket=0;
-const options=[
-['首飾|Piece|Изделие','戒指|Ring|Кольцо','耳環|Earrings|Серьги','吊墜|Pendant|Кулон','手鏈|Bracelet|Браслет','胸針|Brooch|Брошь','頸鏈|Necklace|Колье'],
-['風格|Style|Стиль','極簡|Minimal|Минимализм','自然|Organic|Природа','復古|Vintage|Винтаж','未來|Futurist|Футуризм','東方|Eastern|Восток'],
-['金屬構想|Metal concept|Металл','銀色|Silver tone|Серебристый','金色|Gold tone|Золотистый','玫瑰金色|Rose gold tone|Розовое золото','雙色|Two-tone|Двухцветный'],
-['配石構想|Stone concept|Камень','無石|No stones|Без камней','珍珠|Pearl|Жемчуг','鑽石|Diamond|Бриллиант','紅寶石|Ruby|Рубин','藍寶石|Sapphire|Сапфир','祖母綠|Emerald|Изумруд']];
-function contest(){
- const L=T,box=el('div',{id:'galaxy'}),end=el('div',{id:'submitBox'}),wrap=$('student');
- wrap.insertBefore(box,wrap.querySelector('b'));wrap.append(end);
- box.innerHTML=`<style>
- #galaxy,#submitBox{margin:14px 0 24px;line-height:1.65;font-size:14px}
- #sky{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 92% 90%,#395755,transparent 56%),#11243a;color:#f9f5e6;padding:clamp(18px,4vw,38px)}
- #sky svg{position:absolute;right:-3%;top:0;width:46%;height:100%;z-index:-1;opacity:.8}
- #sky h3{font:normal clamp(24px,4vw,36px) Georgia,serif;margin:18px 0 10px;color:#fff7de}
- #sky small{letter-spacing:2px;color:#ebcf93}#sky div{max-width:69%}
- #galaxy details,#submitBox details{background:#faf9f5;padding:12px 15px;border:1px solid #ddd8cc;border-radius:9px;margin:12px 0}
- #galaxy summary,#submitBox summary{cursor:pointer;font-weight:600}
- #galaxy .grid{margin:12px 0}#submitBox img{width:100%;aspect-ratio:1;object-fit:contain;background:white}
- #submitBox .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
- #submitBox section{padding:12px;border:1px solid #d8d6cd;background:white;overflow-wrap:anywhere;border-radius:9px}
- #submitBox input[type=checkbox]{width:auto}#submitBox .row,#galaxy .row{flex-wrap:wrap;gap:8px}
- #notice{color:#86532e;font-weight:600}#brief{white-space:pre-wrap;overflow-wrap:anywhere}
- </style><div id="sky"><svg viewBox="0 0 260 210" fill="none" stroke="#e8c98b" aria-hidden="true"><g transform="rotate(-30 140 110)"><ellipse cx="140" cy="110" rx="105" ry="42"/><ellipse cx="140" cy="110" rx="95" ry="38"/><circle cx="140" cy="110" r="75" stroke-dasharray="2 6"/><path d="M94 80l19-25h54l19 25-46 58zM94 80h92m-73-25 27 83 27-83m-44 25 17-25 17 25"/><circle cx="35" cy="110" r="5" fill="#fff4ce"/></g><path d="M209 14v36m-18-18h36M55 139v22m-11-11h22"/></svg><small>ZENJOYS　×　CARATZON.COM</small>
- <h3>${L('星圖首飾設計大賽|Designer Galaxy|Конкурс украшений')}</h3><div>${L('試行題目「星軌」 · 把一段記憶化成可以佩戴的線條。|Pilot brief · Turn a memory into a wearable orbit.|Пробная тема · Превратите воспоминание в орбиту украшения.')}</div></div>
- <details><summary>${L('大賽指南及評分 · 校內試用版|Brief and judging · pilot|Правила и оценка · демо')}</summary>
- ${L('以筆名參加，提交 1–3 張原創設計圖及設計理念。建議評分：創意 40、佩戴實用性 30、工藝可行性 30。正式組別、日期、獎項及歷屆展覽待主辦方確認。|Use an alias, 1–3 original images and a concept. Suggested points for originality / wearability / feasibility are 40 / 30 / 30. Dates, awards and archive pending.|Псевдоним, 1–3 эскиза и замысел. Идея / удобство / технология — 40 / 30 / 30. Даты и награды уточняются.')}</details>
- <div class="row"><button id="reloadG">${L('開啟作品檔|Open project|Открыть проект')}</button><button id="judgeG">${L('老師評審 ↓|Review ↓|Оценка ↓')}</button></div>
- <input id="openG" type="file" accept=".json" hidden>
- <div class="grid">${options.map((a,i)=>'<label>'+L(a[0])+'<select id="spec'+i+'">'+a.slice(1).map(e=>'<option>'+L(e)+'</option>').join('')+'</select></label>').join('')}</div>
- <label>${L('尺寸及結構（選填）|Dimensions and construction|Размеры и конструкция')}<input id="measure" maxlength="100" placeholder="HK 8 · 2 mm"></label>
- <details><summary>${L('設計指令草稿 · AI 尚未接駁|Design brief · AI offline|Задание · ИИ не подключён')}</summary><p id="brief"></p><button id="downloadB">${L('下載指令 TXT|Export TXT|Скачать TXT')}</button></details><p id="openMsg" role="status"></p>`;
- end.innerHTML=`<hr><h3>${L('我的作品 · 投稿準備|My work · entry kit|Моя работа')}</h3>
- <p>${L('作品只留在此頁。離開前請下載草稿，可稍後重新開啟。參賽檔需自行交給老師，網站不會自動投稿。|Download drafts before leaving. Deliver entries to your teacher manually. No online submission.|Сохраните черновик перед выходом. Передайте файл учителю самостоятельно.')}</p>
- <label><input type="checkbox" id="rights"> ${L('我確認有權提交作品，並已按校方要求取得同意。|I have permission to enter this work.|У меня есть разрешение на участие.')}</label>
- <div class="row"><button id="draftG">${L('下載草稿|Save draft|Черновик')}</button><button class="primary" id="exportG">${L('匯出參賽檔|Export entry|Скачать заявку')}</button></div><p id="notice" role="status"></p>
- <details id="review"><summary>${L('老師評審 · 本機作品展|Teacher review · local gallery|Оценка · локальная выставка')}</summary>
- <p>${L('可一次匯入多份參賽檔。按分數排列，離開前請下載成績。資料不會公開。|Import multiple entries. Export scores before leaving. Private session.|Загрузите заявки и сохраните оценки до выхода. Данные не публикуются.')}</p>
- <input type="file" multiple accept=".json" id="batchG"><p id="batchMsg"></p><div class="cards" id="cardsG"></div><div class="row"><button id="rankG">${L('按總分排序|Rank|Рейтинг')}</button><button id="csvG">${L('下載成績 CSV|Scores CSV|Оценки CSV')}</button><button id="clearG">${L('清空評審區|Clear gallery|Очистить')}</button></div></details>`;
- const brief=()=>{$('brief').textContent=options.map((o,i)=>L(o[spec[i]+1])).join(' · ')+'\n'+measure+'\n'+details.title+' '+details.idea+'\n'+L('提供正面、側面及背面圖，保持比例、石數及扣位一致。|Front, side and back. Preserve proportions, stone count and closures.|Спереди, сбоку и сзади. Сохранить пропорции, камни и застёжки.')};
- const fill=()=>{spec.forEach((v,i)=>$('spec'+i).selectedIndex=v);$('measure').value=measure;brief()};
- options.forEach((_,i)=>$('spec'+i).onchange=()=>{spec[i]=$('spec'+i).selectedIndex;brief()});
- $('measure').oninput=()=>{measure=$('measure').value;brief()};wrap.oninput=brief;fill();
- $('downloadB').onclick=()=>save(new Blob([$('brief').textContent]),'Galaxy-brief.txt');
- function output(entry){
- if(pending.size||entry&&(!details.title||!details.author||!details.idea||!ref(0)||!$('rights').checked))return $('notice').textContent=L('請等圖片載入，填妥名稱、筆名、理念，加圖並確認授權。|Wait for images, complete title, alias, concept, image and consent.|Укажите название, псевдоним, идею, фото и согласие.');
- save(new Blob([JSON.stringify({schema:'Galaxy-1',entry,details,spec,measure,pics:artwork.map(p=>p?.src||null)})],{type:'application/json'}),'Galaxy-'+(entry?'entry':'draft')+'-'+Date.now()+'.json');
- $('notice').textContent=L('已要求下載，請檢查下載資料夾。尚未投稿。|Check downloads. Not submitted.|Проверьте загрузки. Заявка не отправлена.')
- }
- $('draftG').onclick=()=>output(false);$('exportG').onclick=()=>output(true);
- async function read(f,judge){
- if(f.size>15000000)throw Error();
- const d=JSON.parse(await f.text()),a=d.details;
- if(d.schema!=='Galaxy-1'||!Array.isArray(d.spec)||d.spec.length!==4||!d.spec.every((v,i)=>Number.isInteger(v)&&v>=0&&v<options[i].length-1)||!Array.isArray(d.pics)||d.pics.length!==3||![a.title,a.author,a.idea,d.measure].every(v=>typeof v==='string'&&v.length<=200)||judge&&(d.entry!==true||!a.title||!a.author||!a.idea||!d.pics.some(Boolean)))throw Error();
- const imgs=await Promise.all(d.pics.map(async v=>{if(v===null)return null;if(typeof v!=='string'||!/^data:image\/jpeg;base64,\/9j\//.test(v))throw Error();let im=new Image();im.src=v;await im.decode();if(Math.max(im.naturalWidth,im.naturalHeight)>1536)throw Error();return im}));
- return {imgs,title:a.title,author:a.author,idea:a.idea,spec:d.spec,measure:d.measure,marks:['','','']}
- }
- $('reloadG').onclick=()=>$('openG').click();
- $('openG').onchange=async e=>{const f=e.target.files[0];if(!f||pending.size)return;e.target.value='';let current=artwork;
- try{const d=await read(f,false);if(current!==artwork||pending.size||!firstPage||!box.isConnected)return;
- if((artwork.some(Boolean)||Object.values(details).some(Boolean)||measure)&&!confirm(L('取代目前作品？請先下載未儲存的草稿。|Replace current work? Save first.|Заменить текущую работу?')))return;
- for(let k of ['title','author','idea'])details[k]=$(k).value=d[k];
- spec=d.spec;measure=d.measure;fill();artwork.splice(0,3,...d.imgs);$('rights').checked=false;person=aiPerson=null;type=0;layoutWear();refreshPics(0);applyTitle();$('openMsg').textContent='✓'
- }catch{$('openMsg').textContent=L('請選有效星圖 JSON|Invalid project|Ошибка файла')}};
- $('judgeG').onclick=()=>{$('review').open=true;$('review').scrollIntoView({block:'start'})};
- const totalG=d=>d.marks.includes('')?-1:d.marks.reduce((a,b)=>a+Number(b),0);
- const labels=['創意|Originality|Идея','實用|Wearability|Удобство','工藝|Feasibility|Технология'].map(L);
- function show(){
- $('cardsG').replaceChildren();
- entries.forEach((d,i)=>{let card=el('section'),score=el('strong'),b=el('b',{textContent:(i+1)+'. '+d.title+' · '+d.author});card.append(b);
- for(let im of d.imgs.filter(Boolean))card.append(el('img',{src:im.src,alt:d.title}));
- card.append(el('p',{textContent:d.idea}),el('small',{textContent:options.map((o,j)=>L(o[d.spec[j]+1])).join(' · ')+' '+d.measure}));
- const count=()=>score.textContent=(totalG(d)<0?'—':totalG(d))+' / 100';
- labels.forEach((t,j)=>{let max=[40,30,30][j],l=el('label',{textContent:t+' / '+max}),field=el('input',{type:'number',min:0,max,value:d.marks[j]});field.oninput=()=>{d.marks[j]=field.validity.valid?field.value:'';count()};l.append(field);card.append(l)});count();card.append(score);$('cardsG').append(card)})
- }
- $('batchG').onchange=async e=>{let list=[...e.target.files],bad=0,id=++ticket;e.target.value='';for(let f of list){try{if(entries.length>=30)throw Error();const d=await read(f,true);if(id!==ticket)return;entries.push(d)}catch{bad++}}
- if(id===ticket&&box.isConnected){show();$('batchMsg').textContent=entries.length+' / 30 · '+L('略過|Skipped|Пропущено')+' '+bad}};
- $('rankG').onclick=()=>{entries.sort((a,b)=>totalG(b)-totalG(a));show()};
- $('clearG').onclick=()=>{if(confirm(L('清除本頁所有評分？|Clear all scores?|Удалить оценки?'))){ticket++;entries=[];show();$('batchMsg').textContent=''}};
- $('csvG').onclick=()=>{const lines=[['Title','Alias',...labels,'Total'],...entries.map(d=>[d.title,d.author,...d.marks,totalG(d)<0?'':totalG(d)])];save(new Blob(['\ufeff'+lines.map(row=>row.map(v=>'"'+String(v).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}),'Galaxy-scores.csv')};show()
-}
-
 function studentPanel(){
  $('student').innerHTML=`<b class="tag">${mode==='guest'?'06　 /　 PERSONAL STUDIO':'01　 /　 DESIGNER GALAXY'}</b><div class="grid"><label>${mode==='guest'?T('片名（選填）|Title (optional)|Название ролика'):T('作品名稱|Design title|Название')}<input id="title" maxlength="40" placeholder="${T('例如：月影|Moonlight|Лунный свет')}"></label><label>${mode==='guest'?T('品牌（選填）|Brand (optional)|Бренд'):T('署名（可用筆名）|Credit (optional)|Псевдоним')}<input id="author" maxlength="28"></label></div>
  <label>${mode==='guest'?T('拍攝要求（選填）|Creative brief|Пожелания'):T('設計靈感|Design inspiration|Идея')}<textarea rows="2" id="idea" maxlength="200" placeholder="${mode==='guest'?T('例如：用柔和窗光突出耳環的反光。|Soft window light on the earrings|Мягкий свет из окна'):T('例如：從海浪的弧線取材，讓戒臂像水面一樣延伸。|What inspired this piece?|Что вдохновило на создание?')}"></textarea></label>
@@ -315,7 +234,6 @@ function studentPanel(){
   const first=$('student').querySelector('.grid');
   for(const part of [$('zone'),$('student').querySelector('.trio'),$('msg')])$('student').insertBefore(part,first);
  }
- if(mode==='own'){contest();$('galaxy').hidden=$('submitBox').hidden=!firstPage}
  $('credit').onclick=applyTitle;
  $('next').onclick=()=>{if(!ref(0)||pending.size){$('msg').textContent=T('請先選一張設計圖。|Choose a design first.|Выберите эскиз.');return}applyTitle();document.querySelector('#fn a[href="#6"]').click()};
 }
@@ -350,9 +268,8 @@ function switchMode(next){
 function pageMode(){
  host.classList.toggle('first',firstPage);
  if(firstPage&&mode!=='own')switchMode('own');
- if($('galaxy')){$('galaxy').hidden=$('submitBox').hidden=!firstPage}
  $('next').hidden=!firstPage;
- $('headTitle').textContent=firstPage?T('星圖計劃 · 設計與比賽|Designer Galaxy · Competition|Конкурс дизайна'):T('AI 首飾短片工作室|AI jewellery film studio|ИИ-студия украшений');
+ $('headTitle').textContent=firstPage?T('我的首飾設計|My jewellery design|Мой дизайн'):T('AI 首飾短片工作室|AI jewellery film studio|ИИ-студия украшений');
  $('tag').textContent=firstPage?'01　 /　 DESIGNER GALAXY':'06　 /　 QILIN STUDIO';
 }
 
@@ -630,11 +547,159 @@ function setup(){
 }
 let initialized=false,count=-1,language='';
 function update(){
- const previous=firstPage;firstPage=!!document.querySelector('#fn a.on[href="#1"]');host.hidden=!firstPage&&!document.querySelector('#fn a.on[href="#6"]');
+ const previous=firstPage;firstPage=false;host.hidden=!firstPage&&!document.querySelector('#fn a.on[href="#6"]');
  if(host.hidden){if(initialized&&running){if(busy)record();else pause()}return}
  if(firstPage&&busy)record();if(!initialized||(!busy&&language!==document.documentElement.lang)){if(initialized)pause();language=document.documentElement.lang;initialized=true;setup();count=products.length}
  pageMode();if(!student&&count!==products.length&&!busy){count=products.length;catalog(true)}
 }
 new MutationObserver(update).observe(document.getElementById('fn'),{childList:true});update();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy)record()})
+})();
+;(()=>{
+const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),$=k=>root.getElementById(k),el=(n,a={})=>Object.assign(document.createElement(n),a),T=s=>s.split('|')[({en:1,ru:2})[document.documentElement.lang]||0]||s.split('|')[0];
+document.getElementById('fs').before(host);
+let firstPage=false,language='',artwork=[null,null,null],details={title:'',idea:'',author:''},pending=new Set(),index=0,undo=[],redo=[],pen=null;
+function save(b,name){const url=URL.createObjectURL(b);el('a',{href:url,download:name}).click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+let angles=[true,false,false,false,false,false],spec=[0,0,0,0],measure='',entries=[],ticket=0;
+const options=[
+['首飾|Piece|Изделие','戒指|Ring|Кольцо','耳環|Earrings|Серьги','吊墜|Pendant|Кулон','手鏈|Bracelet|Браслет','胸針|Brooch|Брошь','頸鏈|Necklace|Колье'],
+['風格|Style|Стиль','極簡|Minimal|Минимализм','自然|Organic|Природа','復古|Vintage|Винтаж','未來|Futurist|Футуризм','東方|Eastern|Восток'],
+['金屬構想|Metal concept|Металл','銀色|Silver tone|Серебристый','金色|Gold tone|Золотистый','玫瑰金色|Rose gold tone|Розовое золото','雙色|Two-tone|Двухцветный'],
+['配石構想|Stone concept|Камень','無石|No stones|Без камней','珍珠|Pearl|Жемчуг','鑽石|Diamond|Бриллиант','紅寶石|Ruby|Рубин','藍寶石|Sapphire|Сапфир','祖母綠|Emerald|Изумруд']];
+function contest(){
+ const L=T,box=el('div',{id:'galaxy'}),end=el('div',{id:'submitBox'}),wrap=$('student');
+ wrap.insertBefore(box,wrap.querySelector('b'));wrap.append(end);
+ box.innerHTML=`<style>
+ #galaxy,#submitBox{margin:14px 0 24px;line-height:1.65;font-size:14px}
+ #sky{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 92% 90%,#395755,transparent 56%),#11243a;color:#f9f5e6;padding:clamp(18px,4vw,38px)}
+ #sky svg{position:absolute;right:-3%;top:0;width:46%;height:100%;z-index:-1;opacity:.8}
+ #sky h3{font:normal clamp(24px,4vw,36px) Georgia,serif;margin:18px 0 10px;color:#fff7de}
+ #sky small{letter-spacing:2px;color:#ebcf93}#sky div{max-width:69%}
+ #galaxy details,#submitBox details{background:#faf9f5;padding:12px 15px;border:1px solid #ddd8cc;border-radius:9px;margin:12px 0}
+ #galaxy summary,#submitBox summary{cursor:pointer;font-weight:600}
+ #galaxy .grid{margin:12px 0}#submitBox img{width:100%;aspect-ratio:1;object-fit:contain;background:white}
+ #submitBox .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+ #submitBox section{padding:12px;border:1px solid #d8d6cd;background:white;overflow-wrap:anywhere;border-radius:9px}
+ #submitBox input[type=checkbox]{width:auto}#submitBox .row,#galaxy .row{flex-wrap:wrap;gap:8px}
+ #notice{color:#86532e;font-weight:600}#brief{white-space:pre-wrap;overflow-wrap:anywhere}
+ </style><div id="sky"><svg viewBox="0 0 260 210" fill="none" stroke="#e8c98b" aria-hidden="true"><g transform="rotate(-30 140 110)"><ellipse cx="140" cy="110" rx="105" ry="42"/><ellipse cx="140" cy="110" rx="95" ry="38"/><circle cx="140" cy="110" r="75" stroke-dasharray="2 6"/><path d="M94 80l19-25h54l19 25-46 58zM94 80h92m-73-25 27 83 27-83m-44 25 17-25 17 25"/><circle cx="35" cy="110" r="5" fill="#fff4ce"/></g><path d="M209 14v36m-18-18h36M55 139v22m-11-11h22"/></svg><small>ZENJOYS　×　CARATZON.COM</small>
+ <h3>${L('星圖首飾設計大賽|Designer Galaxy|Конкурс украшений')}</h3><div>${L('試行題目「星軌」 · 把一段記憶化成可以佩戴的線條。|Pilot brief · Turn a memory into a wearable orbit.|Пробная тема · Превратите воспоминание в орбиту украшения.')}</div></div>
+ <details><summary>${L('大賽指南及評分 · 校內試用版|Brief and judging · pilot|Правила и оценка · демо')}</summary>
+ ${L('以筆名參加，提交 1–3 張原創設計圖及設計理念。建議評分：創意 40、佩戴實用性 30、工藝可行性 30。正式組別、日期、獎項及歷屆展覽待主辦方確認。|Use an alias, 1–3 original images and a concept. Suggested points for originality / wearability / feasibility are 40 / 30 / 30. Dates, awards and archive pending.|Псевдоним, 1–3 эскиза и замысел. Идея / удобство / технология — 40 / 30 / 30. Даты и награды уточняются.')}</details>
+ <div class="row"><button id="reloadG">${L('開啟作品檔|Open project|Открыть проект')}</button><button id="judgeG">${L('老師評審 ↓|Review ↓|Оценка ↓')}</button></div>
+ <input id="openG" type="file" accept=".json" hidden>
+ <div class="grid">${options.map((a,i)=>'<label>'+L(a[0])+'<select id="spec'+i+'">'+a.slice(1).map(e=>'<option>'+L(e)+'</option>').join('')+'</select></label>').join('')}</div>
+ <label>${L('尺寸及結構（選填）|Dimensions and construction|Размеры и конструкция')}<input id="measure" maxlength="100" placeholder="HK 8 · 2 mm"></label>
+ <details><summary>${L('設計指令草稿 · AI 尚未接駁|Design brief · AI offline|Задание · ИИ не подключён')}</summary><p id="brief"></p><button id="downloadB">${L('下載指令 TXT|Export TXT|Скачать TXT')}</button></details><p id="openMsg" role="status"></p>`;
+ end.innerHTML=`<hr><h3>${L('我的作品 · 投稿準備|My work · entry kit|Моя работа')}</h3>
+ <p>${L('作品只留在此頁。離開前請下載草稿，可稍後重新開啟。參賽檔需自行交給老師，網站不會自動投稿。|Download drafts before leaving. Deliver entries to your teacher manually. No online submission.|Сохраните черновик перед выходом. Передайте файл учителю самостоятельно.')}</p>
+ <label><input type="checkbox" id="rights"> ${L('我確認有權提交作品，並已按校方要求取得同意。|I have permission to enter this work.|У меня есть разрешение на участие.')}</label>
+ <div class="row"><button id="draftG">${L('下載草稿|Save draft|Черновик')}</button><button class="primary" id="exportG">${L('匯出參賽檔|Export entry|Скачать заявку')}</button></div><p id="notice" role="status"></p>
+ <details id="review"><summary>${L('老師評審 · 本機作品展|Teacher review · local gallery|Оценка · локальная выставка')}</summary>
+ <p>${L('可一次匯入多份參賽檔。按分數排列，離開前請下載成績。資料不會公開。|Import multiple entries. Export scores before leaving. Private session.|Загрузите заявки и сохраните оценки до выхода. Данные не публикуются.')}</p>
+ <input type="file" multiple accept=".json" id="batchG"><p id="batchMsg"></p><div class="cards" id="cardsG"></div><div class="row"><button id="rankG">${L('按總分排序|Rank|Рейтинг')}</button><button id="csvG">${L('下載成績 CSV|Scores CSV|Оценки CSV')}</button><button id="clearG">${L('清空評審區|Clear gallery|Очистить')}</button></div></details>`;
+ const brief=()=>{$('brief').textContent=options.map((o,i)=>L(o[spec[i]+1])).join(' · ')+'\n'+measure+'\n'+details.title+' '+details.idea+'\n'+Array.from($('outputs').querySelectorAll('label')).filter((v,i)=>angles[i]).map(v=>v.textContent).join(' / ')+'\n'+L('保持比例、石數及扣位一致。|Preserve proportions, stone count and closures.|Сохранить пропорции, камни и застёжки.')};
+ const fill=()=>{spec.forEach((v,i)=>$('spec'+i).selectedIndex=v);$('measure').value=measure;brief()};
+ options.forEach((_,i)=>$('spec'+i).onchange=()=>{spec[i]=$('spec'+i).selectedIndex;brief()});
+ $('measure').oninput=()=>{measure=$('measure').value;brief()};wrap.oninput=brief;fill();
+ $('downloadB').onclick=()=>save(new Blob([$('brief').textContent]),'Galaxy-brief.txt');
+ function output(entry){
+ if(pending.size||entry&&(!details.title||!details.author||!details.idea||!artwork.some(Boolean)||!$('rights').checked))return $('notice').textContent=L('請等圖片載入，填妥名稱、筆名、理念，加圖並確認授權。|Wait for images, complete title, alias, concept, image and consent.|Укажите название, псевдоним, идею, фото и согласие.');
+ save(new Blob([JSON.stringify({schema:'Galaxy-1',entry,angles,details,spec,measure,pics:artwork.map(p=>p?.src||null)})],{type:'application/json'}),'Galaxy-'+(entry?'entry':'draft')+'-'+Date.now()+'.json');
+ $('notice').textContent=L('已要求下載，請檢查下載資料夾。尚未投稿。|Check downloads. Not submitted.|Проверьте загрузки. Заявка не отправлена.')
+ }
+ $('draftG').onclick=()=>output(false);$('exportG').onclick=()=>output(true);
+ async function read(f,judge){
+ if(f.size>15000000)throw Error();
+ const d=JSON.parse(await f.text()),a=d.details;
+ if(d.schema!=='Galaxy-1'||!Array.isArray(d.spec)||d.spec.length!==4||!d.spec.every((v,i)=>Number.isInteger(v)&&v>=0&&v<options[i].length-1)||!Array.isArray(d.pics)||d.pics.length!==3||![a.title,a.author,a.idea,d.measure].every(v=>typeof v==='string'&&v.length<=200)||judge&&(d.entry!==true||!a.title||!a.author||!a.idea||!d.pics.some(Boolean)))throw Error();
+ const imgs=await Promise.all(d.pics.map(async v=>{if(v===null)return null;if(typeof v!=='string'||!/^data:image\/jpeg;base64,\/9j\//.test(v))throw Error();let im=new Image();im.src=v;await im.decode();if(Math.max(im.naturalWidth,im.naturalHeight)>1536)throw Error();return im}));
+ return {imgs,angles:Array.isArray(d.angles)&&d.angles.length===6?d.angles.map(Boolean):[true,false,false,false,false,false],title:a.title,author:a.author,idea:a.idea,spec:d.spec,measure:d.measure,marks:['','','']}
+ }
+ $('reloadG').onclick=()=>$('openG').click();
+ $('openG').onchange=async e=>{const f=e.target.files[0];if(!f||pending.size)return;e.target.value='';let current=artwork;
+ try{const d=await read(f,false);if(current!==artwork||pending.size||!firstPage||!box.isConnected)return;
+ if((artwork.some(Boolean)||Object.values(details).some(Boolean)||measure)&&!confirm(L('取代目前作品？請先下載未儲存的草稿。|Replace current work? Save first.|Заменить текущую работу?')))return;
+ for(let k of ['title','author','idea'])details[k]=$(k).value=d[k];
+ angles=d.angles;$('outputs').querySelectorAll('input').forEach((e,i)=>e.checked=angles[i]);spec=d.spec;measure=d.measure;fill();artwork.splice(0,3,...d.imgs);$('rights').checked=false;refreshPics(Math.max(0,artwork.findIndex(Boolean)));$('openMsg').textContent='✓'
+ }catch{$('openMsg').textContent=L('請選有效星圖 JSON|Invalid project|Ошибка файла')}};
+ $('judgeG').onclick=()=>{$('review').open=true;$('review').scrollIntoView({block:'start'})};
+ const totalG=d=>d.marks.includes('')?-1:d.marks.reduce((a,b)=>a+Number(b),0);
+ const labels=['創意|Originality|Идея','實用|Wearability|Удобство','工藝|Feasibility|Технология'].map(L);
+ function show(){
+ $('cardsG').replaceChildren();
+ entries.forEach((d,i)=>{let card=el('section'),score=el('strong'),b=el('b',{textContent:(i+1)+'. '+d.title+' · '+d.author});card.append(b);
+ for(let im of d.imgs.filter(Boolean))card.append(el('img',{src:im.src,alt:d.title}));
+ card.append(el('p',{textContent:d.idea}),el('small',{textContent:options.map((o,j)=>L(o[d.spec[j]+1])).join(' · ')+' '+d.measure}));
+ const count=()=>score.textContent=(totalG(d)<0?'—':totalG(d))+' / 100';
+ labels.forEach((t,j)=>{let max=[40,30,30][j],l=el('label',{textContent:t+' / '+max}),field=el('input',{type:'number',min:0,max,value:d.marks[j]});field.oninput=()=>{d.marks[j]=field.validity.valid?field.value:'';count()};l.append(field);card.append(l)});count();card.append(score);$('cardsG').append(card)})
+ }
+ $('batchG').onchange=async e=>{let list=[...e.target.files],bad=0,id=++ticket;e.target.value='';for(let f of list){try{if(entries.length>=30)throw Error();const d=await read(f,true);if(id!==ticket)return;entries.push(d)}catch{bad++}}
+ if(id===ticket&&box.isConnected){show();$('batchMsg').textContent=entries.length+' / 30 · '+L('略過|Skipped|Пропущено')+' '+bad}};
+ $('rankG').onclick=()=>{entries.sort((a,b)=>totalG(b)-totalG(a));show()};
+ $('clearG').onclick=()=>{if(confirm(L('清除本頁所有評分？|Clear all scores?|Удалить оценки?'))){ticket++;entries=[];show();$('batchMsg').textContent=''}};
+ $('csvG').onclick=()=>{const lines=[['Title','Alias',...labels,'Total'],...entries.map(d=>[d.title,d.author,...d.marks,totalG(d)<0?'':totalG(d)])];save(new Blob(['\ufeff'+lines.map(row=>row.map(v=>'"'+String(v).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}),'Galaxy-scores.csv')};show()
+}
+
+function refreshPics(i){
+ index=i;undo=[];redo=[];pen=null;
+ const c=$('paper'),x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,1200,1200);
+ const p=artwork[i];if(p&&p.width){const r=1200/Math.max(p.width,p.height);x.drawImage(p,(1200-p.width*r)/2,(1200-p.height*r)/2,p.width*r,p.height*r)}
+ thumbs()
+}
+function thumbs(){artwork.forEach((p,j)=>{const b=$('board'+j);b.classList.toggle('active',j===index);b.querySelector('img').hidden=!p;if(p)b.querySelector('img').src=p.src});$('back').disabled=!undo.length;$('forward').disabled=!redo.length}
+function snap(){return $('paper').toDataURL('image/jpeg',.95)}
+function commit(){const p=new Image();p.src=snap();artwork[index]=p;thumbs()}
+function history(src,dst){if(!src.length)return;dst.push(artwork[index]);const p=src.pop(),a=undo,b=redo;artwork[index]=p;refreshPics(index);undo=a;redo=b;thumbs()}
+function remember(){undo.push(artwork[index]);if(undo.length>15)undo.shift();redo=[]}
+function ui(){
+ root.innerHTML=`<style>
+ :host{display:block;max-width:1380px;margin:auto;color:#19362e;font:14px/1.55 system-ui,sans-serif;padding:18px}:host([hidden]),[hidden]{display:none!important}*{box-sizing:border-box}
+ h2{font:normal clamp(26px,3vw,40px) Georgia,serif;margin:8px 0 18px}small,.tag{color:#8c6939;letter-spacing:1px}main{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;align-items:start}aside,article{border-radius:16px;padding:18px;background:white;border:1px solid #deddd5;min-width:0}aside{position:sticky;top:12px;background:#eae7df}
+ button,input,select,textarea{font:inherit;color:inherit;background:white;border-radius:8px;padding:10px;border:1px solid #d8dbd4;min-width:0;max-width:100%}button,summary{cursor:pointer}button:hover,.active{border-color:#997036;background:#fff4d9}button:disabled{opacity:.45;cursor:auto}.primary{background:#153d32;color:white}.primary:hover{background:#265748}
+ .grid,.trio{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.trio{grid-template-columns:repeat(3,1fr)}.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}label{display:block;font-size:13px;margin:7px 0}input:not([type=checkbox]),textarea,select{width:100%;display:block}input[type=color]{max-width:42px;height:40px;padding:3px}input[type=range]{max-width:90px}textarea{resize:vertical}canvas{width:100%;display:block;background:white;touch-action:none;cursor:crosshair;border-radius:10px}img{max-width:100%}.trio img{display:block;height:54px;width:100%;object-fit:contain}#sky{display:none}#galaxy{margin-top:0!important}#guide{background:#132e35;color:#f5e8c4;padding:18px;border-radius:12px;margin:14px 0}#guide summary{font-size:16px}#outputs label{display:inline-block;margin-right:12px}#submitBox{padding:12px}#student{min-width:0}#flag{font-size:13px;color:#87622c}
+ @media(max-width:850px){main{display:block}aside{position:static;margin-bottom:14px}:host{padding:8px}article,aside{padding:12px}}
+ </style><small>01　 /　 DESIGNER GALAXY　　 CARATZON.COM</small><h2>${T('AI 首飾設計工作室|AI Jewellery Design Studio|Дизайн украшений')}</h2>
+ <div class="row"><button class="primary" id="create">${T('設計工作室|Studio|Студия')}</button><button id="race">${T('ZENJOYS 設計大賽|ZENJOYS competition|Конкурс ZENJOYS')}</button><button id="load">${T('我的作品 · 開啟草稿|Open design|Открыть проект')}</button><button id="save">${T('儲存草稿|Save draft|Сохранить')}</button></div>
+ <div id="flag">${T('可手繪、修改參考圖及下載設計指令。AI 生圖及 3D 引擎待接入。|Sketch, annotate and export briefs. AI images and 3D not connected yet.|Рисуйте и сохраняйте задания. ИИ и 3D пока не подключены.')}</div>
+ <details id="guide"><summary>ZENJOYS　 /　 ${T('大賽中心 · 校內試用|Competition pilot|Пробный конкурс')}</summary><p>${T('示範主題「星軌」 · 把一段記憶化成可以佩戴的線條。|Orbit · Turn a memory into wearable lines.|Орбита · Превратите воспоминания в украшения.')}</p></details>
+ <main id="bench"><aside><div class="trio">${['手繪草圖|Sketch|Эскиз','參考圖|Reference|Образец','定稿|Final|Итог'].map((v,i)=>'<button id="board'+i+'"><img alt="" hidden>'+T(v)+'</button>').join('')}</div>
+ <div class="row"><button id="upload" class="primary">${T('＋ 上傳至此畫布|Upload here|Загрузить')}</button><input type="file" id="image" hidden accept="image/jpeg,image/png,image/webp"><button id="back">↶ ${T('復原|Undo|Назад')}</button><button id="forward">↷</button><button id="clear">${T('清空|Clear|Очистить')}</button></div>
+ <canvas id="paper" width="1200" height="1200"></canvas><div class="row"><input aria-label="Ink" type="color" id="ink" value="#273b38"><input type="range" aria-label="Width" id="width" min="1" max="50" value="5"><button id="rub">${T('橡皮擦|Eraser|Ластик')}</button><button id="png">${T('下載圖稿 PNG|Export PNG|Скачать PNG')}</button></div><span id="info" role="status"></span></aside>
+ <article id="student"><b class="tag">DESIGN BRIEF</b><label>${T('作品名稱|Title|Название')}<input id="title" maxlength="40"></label>
+ <label>${T('想設計或修改甚麼？|Describe your design or edits|Что создать или изменить?')}<textarea rows="4" id="idea" maxlength="200" placeholder="${T('例如：保留花瓣輪廓，主石改成橢圓形，戒臂收窄。|Keep the petals, use an oval centre stone and taper the band.|Сохранить лепестки, добавить овальный камень.')}"></textarea></label>
+ <div id="outputs"></div><button class="primary" id="briefBtn">${T('整理設計指令 ↓|Prepare brief ↓|Подготовить задание ↓')}</button>
+ <p>${T('離開前請下載草稿。設計只保留在本頁。|Save drafts before leaving. Session only.|Сохраните проект перед выходом.')}</p>
+ <button id="enter">${T('準備參賽 →|Prepare entry →|К заявке →')}</button></article></main><div id="entry" hidden><label>${T('參賽筆名|Alias|Псевдоним')}<input id="author" maxlength="40"></label></div>`;
+ contest();
+ const g=$('galaxy'),guide=$('guide'),entry=$('entry'),tools=g.querySelector('.row'),desc=g.querySelectorAll('details');
+ guide.append(desc[0],tools,entry);entry.append($('submitBox'));tools.querySelector('#reloadG').hidden=true;
+ $('student').append(desc[1]);$('student').append($('openMsg'));
+ const open=()=>{guide.open=true;entry.hidden=false;guide.scrollIntoView({block:'start'})};
+ $('race').onclick=$('enter').onclick=open;guide.ontoggle=()=>entry.hidden=!guide.open;
+ $('create').onclick=()=>{guide.open=false;$('bench').scrollIntoView()};$('save').onclick=()=>{$('draftG').click();$('info').textContent=$('notice').textContent};$('load').onclick=()=>$('openG').click();
+ for(const k of ['title','idea','author']){$(k).value=details[k];$(k).oninput=()=>details[k]=$(k).value.trim()}
+ $('outputs').innerHTML='<b>'+T('期望出圖角度|Requested views|Ракурсы')+'</b><br>'+['主圖|Front|Спереди','左前方|Front left|Слева','右前方|Front right|Справа','高位|Elevated|Сверху','佩戴效果|Worn|На модели','背面|Back|Сзади'].map((v,i)=>'<label><input type="checkbox" '+(angles[i]?'checked':'')+'>'+T(v)+'</label>').join('');
+ $('outputs').querySelectorAll('input').forEach((b,i)=>b.onchange=()=>angles[i]=b.checked);
+ $('briefBtn').onclick=()=>{desc[1].open=true;$('student').dispatchEvent(new Event('input'));desc[1].scrollIntoView({block:'nearest'})};
+ const c=$('paper'),x=c.getContext('2d');
+ for(let i=0;i<3;i++)$('board'+i).onclick=()=>refreshPics(i);
+ $('back').onclick=()=>history(undo,redo);$('forward').onclick=()=>history(redo,undo);
+ $('clear').onclick=()=>{if(!artwork[index])return;remember();artwork[index]=null;x.fillStyle='white';x.fillRect(0,0,1200,1200);thumbs()};
+ $('rub').onclick=()=>$('rub').classList.toggle('active');$('ink').oninput=()=>$('rub').classList.remove('active');
+ const point=e=>{const b=c.getBoundingClientRect();return [(e.clientX-b.left)*1200/b.width,(e.clientY-b.top)*1200/b.height]};
+ c.onpointerdown=e=>{if(pen!==null||pending.size)return;remember();pen=e.pointerId;c.setPointerCapture(pen);x.lineCap=x.lineJoin='round';x.strokeStyle=$('rub').classList.contains('active')?'white':$('ink').value;x.lineWidth=+$('width').value;x.beginPath();const [a,b]=point(e);x.moveTo(a,b);x.lineTo(a+.01,b);x.stroke()};
+ c.onpointermove=e=>{if(pen===e.pointerId){x.lineTo(...point(e));x.stroke()}};
+ c.onlostpointercapture=c.onpointerup=c.onpointercancel=e=>{if(pen===e.pointerId){pen=null;commit()}};
+ $('png').onclick=()=>c.toBlob(b=>save(b,'Galaxy-'+(index+1)+'.png'));
+ $('upload').onclick=()=>$('image').click();
+ $('image').onchange=async e=>{const f=e.target.files[0],i=index;e.target.value='';if(!f||pending.size)return;pending.add(1);
+ const u=URL.createObjectURL(f);try{if(f.size>15000000||!/^image\/(jpeg|png|webp)$/.test(f.type))throw Error();const p=new Image();p.src=u;await p.decode();if(p.width*p.height>40000000)throw Error();if(i!==index||!c.isConnected)return;
+ if(artwork[i]&&!confirm(T('取代這張畫布？|Replace this board?|Заменить рисунок?')))return;remember();x.fillStyle='white';x.fillRect(0,0,1200,1200);const r=1200/Math.max(p.width,p.height);x.drawImage(p,(1200-p.width*r)/2,(1200-p.height*r)/2,p.width*r,p.height*r);commit();$('info').textContent='✓'
+ }catch{$('info').textContent='JPG / PNG / WebP · max 15 MB, 40 MP'}finally{pending.clear();URL.revokeObjectURL(u)}};
+ $('student').dispatchEvent(new Event('input'));refreshPics(index)
+}
+function update(){firstPage=!!document.querySelector('#fn a.on[href="#1"]');host.hidden=!firstPage;if(firstPage&&(!sweet()||language!==document.documentElement.lang)){language=document.documentElement.lang;ui()}}
+const sweet=()=>$('paper');
+new MutationObserver(update).observe(document.getElementById('fn'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});update()
 })();
