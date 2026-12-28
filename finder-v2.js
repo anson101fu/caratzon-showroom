@@ -172,6 +172,7 @@ function customize(p){
 
 repaint();
 })();
+;(()=>{let toFilm;
 ;(()=>{
 const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),fs=document.getElementById('fs');
 fs.before(host);
@@ -552,6 +553,14 @@ function update(){
  if(firstPage&&busy)record();if(!initialized||(!busy&&language!==document.documentElement.lang)){if(initialized)pause();language=document.documentElement.lang;initialized=true;setup();count=products.length}
  pageMode();if(!student&&count!==products.length&&!busy){count=products.length;catalog(true)}
 }
+toFilm=(image,data)=>{
+ if(busy||pending.size||collections.own?.pending?.size)return alert(T('請等目前任務完成。|Wait for current task.|Дождитесь завершения.'));
+ const old=mode==='own'?artwork:collections.own?.artwork;
+ if(old?.some(Boolean)&&!confirm(T('取代 06 原有學生素材及分鏡？|Replace student shots in 06?|Заменить кадры в 06?')))return;
+ const link=document.querySelector('#fn a[href="#6"]');if(!link)return;
+ link.click();update();if(!initialized)return;
+ switchMode('own');artwork=[image,null,null];details=data;shots=[];switchMode('own');applyTitle();host.scrollIntoView({block:'start'})
+};
 new MutationObserver(update).observe(document.getElementById('fn'),{childList:true});update();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy)record()})
 })();
@@ -647,21 +656,99 @@ function refreshPics(i){
  const p=artwork[i];if(p&&p.width){const r=1200/Math.max(p.width,p.height);x.drawImage(p,(1200-p.width*r)/2,(1200-p.height*r)/2,p.width*r,p.height*r)}
  thumbs()
 }
-function thumbs(){artwork.forEach((p,j)=>{const b=$('board'+j);b.classList.toggle('active',j===index);b.querySelector('img').hidden=!p;if(p)b.querySelector('img').src=p.src});$('back').disabled=!undo.length;$('forward').disabled=!redo.length}
+function thumbs(){resetMetal();artwork.forEach((p,j)=>{const b=$('board'+j);b.classList.toggle('active',j===index);b.querySelector('img').hidden=!p;if(p)b.querySelector('img').src=p.src});$('back').disabled=!undo.length;$('forward').disabled=!redo.length}
 function snap(){return $('paper').toDataURL('image/jpeg',.95)}
 function commit(){const p=new Image();p.src=snap();artwork[index]=p;thumbs()}
 function history(src,dst){if(!src.length)return;dst.push(artwork[index]);const p=src.pop(),a=undo,b=redo;artwork[index]=p;refreshPics(index);undo=a;redo=b;thumbs()}
 function remember(){undo.push(artwork[index]);if(undo.length>15)undo.shift();redo=[]}
+function geometry(p,n,cut){
+ const d=new Float32Array(n*n),mask=new Uint8Array(n*n);let count=0;
+ for(let i=0;i<d.length;i++){const v=Math.min(p[i*4],p[i*4+1],p[i*4+2]);if(v<cut){mask[i]=1;count++;d[i]=99}}
+ if(!count||count>.94*n*n)return null;
+ for(let a of [1,-1])for(let j=0;j<d.length;j++){
+ const i=a===1?j:d.length-1-j,x=i%n,y=Math.floor(i/n);
+ if(!mask[i])continue;
+ d[i]=x*y===0||x===n-1||y===n-1?1:Math.min(d[i],1+d[i-a],1+d[i-a*n],1.414+d[i-a*n-a],1.414+d[i-a*n+a])
+ }
+ return {n,d,mask,p}
+}
+function mesh({n,mask},depth){
+ let out=['# Galaxy concept extrusion, arbitrary units'],ids=new Map();
+ function v(x,y,z){const k=(z*(n+1)+y)*(n+1)+x;if(!ids.has(k)){ids.set(k,ids.size+1);out.push('v '+[x-n/2,n/2-y,z*depth].join(' '))}return ids.get(k)}
+ const face=(...a)=>out.push('f '+a.join(' '));
+ for(let i=0;i<mask.length;i++)if(mask[i]){
+ const x=i%n,y=Math.floor(i/n),u=x+1,w=y+1;
+ const a=v(x,y,1),b=v(u,y,1),c=v(u,w,1),d=v(x,w,1),e=v(x,y,0),f=v(u,y,0),g=v(u,w,0),h=v(x,w,0);
+ face(a,d,c,b);face(e,f,g,h);
+ if(!mask[i-n])face(a,b,f,e);if(!mask[i+n])face(d,h,g,c);
+ if(!x||!mask[i-1])face(a,e,h,d);if(u===n||!mask[i+1])face(b,c,g,f)
+ }
+ return out.join('\n')
+}
+function metal(){
+ const panel=el('div',{id:'metal'});$('student').insertBefore(panel,$('galaxy'));
+ panel.innerHTML=`<style>#metal{background:#f6f4ed;border-radius:14px;padding:16px;margin-bottom:18px}#metal button{font-weight:600}#metal .primary{width:100%}#metal p{font-size:13px}#metal output{float:right}#metal #proof{margin:12px 0}#metal #goFilm{background:#18382e;color:white}#metal #err{color:#a54420}</style>
+ <small>01　 /　 ${T('匯入設計|INPUT|ЭСКИЗ')}</small><button class="primary" id="sourceBtn">${T('＋ 上傳圖片或手稿|Upload a photo or sketch|Загрузить рисунок')}</button>
+ <p>${T('用白底單件圖或深色線稿。亦可直接在畫布繪圖。|Use a single object on white, or draw on the canvas.|Загрузите изделие на белом фоне или нарисуйте эскиз.')}</p>
+ <small>02　 /　 ${T('選擇成品|OUTPUT|РЕЗУЛЬТАТ')}</small>
+ <div class="grid"><button id="two" class="active">${T('首飾效果圖|Metal render|Изображение')}</button><button id="three">${T('3D 浮雕模型|3D relief|3D-рельеф')}</button></div>
+ <div id="finish"></div>
+ <label>${T('輪廓範圍|Outline threshold|Порог контура')}<output id="threshold"></output><input type="range" min="60" max="254" value="225" id="level"></label>
+ <div id="depthUI" hidden><label>${T('厚度（相對值）|Relative thickness|Толщина')}<output id="thick"></output><input type="range" min="1" max="26" value="9" id="depth"></label><label>${T('左右旋轉|Rotate|Поворот')}<output id="rot"></output><input type="range" min="-80" max="80" value="35" id="yaw"></label></div>
+ <p id="explain"></p><button class="primary" id="make"></button><p id="err" role="status"></p>
+ <div hidden id="done"><small>03　 /　 ${T('檢查成品|REVIEW|ПРОВЕРКА')}</small><canvas id="proof" width="1000" height="1000"></canvas>
+ <div class="row"><button id="getPic">↓ PNG</button><button id="getObj">↓ OBJ</button><button id="finalize">${T('儲存至定稿|Keep final|Сохранить итог')}</button></div>
+ <button class="primary" id="goFilm">${T('確認成品，帶到 06 製作影片 →|Use this image in 06 →|Передать изображение в 06 →')}</button><p>${T('只傳送目前效果圖或模型視角截圖，原稿留在 01。|Only this view is sent. Your source stays in 01.|В 06 передаётся только этот вид.')}</p></div>`;
+ $('finish').append($('spec2').parentElement);
+ let three=false,m=null;
+ const msg=t=>$('err').textContent=t;
+ const invalidate=()=>{$('done').hidden=true;m=null;msg('')};
+ function choose(flag){three=flag;invalidate();$('two').classList.toggle('active',!flag);$('three').classList.toggle('active',flag);$('depthUI').hidden=$('getObj').hidden=!flag;
+ $('make').textContent=flag?T('建立 3D 浮雕|Build relief|Создать рельеф'):T('生成首飾效果圖|Render jewellery|Создать изображение');
+ $('explain').textContent=flag?T('依照輪廓加厚，適合吊墜、胸針概念。無法還原背面或戒圈，不能直接打版。|Silhouette extrusion for pendants. No inferred back or ring geometry. Concept only.|Экструзия контура, не производственная модель.'):T('本機金屬明暗模擬，保留原輪廓。下方設計指令供後續 AI 使用。|Local metal shading. The brief is for future AI use.|Имитация блеска металла. Задание для будущего ИИ.')}
+ $('two').onclick=()=>choose(false);$('three').onclick=()=>choose(true);$('sourceBtn').onclick=()=>$('image').click();
+ function render(){
+ if(!m)return;const {n,d,mask,p}=m,a=three?+$('yaw').value*Math.PI/180:0,co=Math.cos(a),sn=Math.sin(a),depth=+$('depth').value;
+ const c=$('proof'),x=c.getContext('2d'),unit=880/n;
+ x.fillStyle='#faf9f6';x.fillRect(0,0,1000,1000);
+ const metal=[[201,206,213],[232,180,78],[224,146,123],[216,188,123]][spec[2]];
+ for(let j=0;j<n*n;j++){
+ const i=sn>=0?j:n*n-1-j;if(!mask[i])continue;
+ const u=i%n,v=Math.floor(i/n),left=500+(u-n/2)*co*unit,top=60+unit*v;
+ if(three&&(!mask[i+(sn>0?-1:1)]||u===0||u===n-1)){x.fillStyle='rgb('+metal.map(k=>Math.round(k*(.44+.15*Math.sin(v/13)))).join(',')+')';x.fillRect(left+(sn<0?unit*co:0),top,sn*depth*unit,unit+.4)}
+ const dx=(d[i+1]||0)-(d[i-1]||0),dy=(d[i+n]||0)-(d[i-n]||0),f=(dx*.18+dy*.29)*Math.exp(-d[i]/(n*.02))+.16*Math.cos((u*.46+v)*27/n)+.14*Math.sin(u*17/n-v*9/n)+.22*(p[i*4]/255-.5);
+ const col=spec[2]===3&&u<n/2?[201,206,213]:metal;
+ x.fillStyle='rgb('+col.map(k=>Math.max(0,Math.min(255,Math.round(k*(.94+f)+Math.max(0,f-.1)*145)))).join(',')+')';
+ x.fillRect(left+sn*depth*unit,top,co*unit+.45,unit+.45)
+ }
+ }
+ function build(){invalidate();if(!artwork[index]||pending.size)return msg(T('請先上傳或繪畫。|Add artwork first.|Добавьте рисунок.'));
+ const n=three?200:640,c=el('canvas',{width:n,height:n}),x=c.getContext('2d');x.drawImage($('paper'),0,0,n,n);
+ m=geometry(x.getImageData(0,0,n,n).data,n,+$('level').value);
+ if(!m)return msg(T('未能分離輪廓，請調整範圍或改用白底圖。|Adjust threshold or use white background.|Измените порог или выберите белый фон.'));
+ render();$('done').hidden=false}
+ $('make').onclick=build;
+ for(const [k,o] of [['level','threshold'],['depth','thick'],['yaw','rot']]){const fn=()=>{$(o).textContent=$(k).value+(k==='yaw'?'°':'');if(m)k==='level'?build():render()};$(k).oninput=fn;fn()}
+ const prev=$('spec2').onchange;$('spec2').onchange=()=>{prev();render()};
+ $('getPic').onclick=()=>$('proof').toBlob(b=>save(b,'Galaxy-render.png'));
+ $('getObj').onclick=()=>{if(m&&three)save(new Blob([mesh(m,+$('depth').value)]),'Galaxy-relief.obj')};
+ async function result(){const im=new Image();im.src=$('proof').toDataURL('image/jpeg',.96);await im.decode();return im}
+ $('finalize').onclick=async()=>{if(artwork[2]&&!confirm(T('取代定稿？|Replace final?|Заменить?')))return;artwork[2]=await result();$('board2').querySelector('img').src=artwork[2].src;$('board2').querySelector('img').hidden=false;if(index===2){const keep=m;refreshPics(2);m=keep;$('done').hidden=false;}$('info').textContent='✓ '+T('已加入定稿|Saved to final|Сохранено')};
+ $('goFilm').onclick=async()=>{if(!m)return;const image=await result();if(m&&firstPage)toFilm(image,{...details})};
+ choose(false);resetMetal=invalidate
+}
+let resetMetal=()=>{};
+
 function ui(){
  root.innerHTML=`<style>
  :host{display:block;max-width:1380px;margin:auto;color:#19362e;font:14px/1.55 system-ui,sans-serif;padding:18px}:host([hidden]),[hidden]{display:none!important}*{box-sizing:border-box}
  h2{font:normal clamp(26px,3vw,40px) Georgia,serif;margin:8px 0 18px}small,.tag{color:#8c6939;letter-spacing:1px}main{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;align-items:start}aside,article{border-radius:16px;padding:18px;background:white;border:1px solid #deddd5;min-width:0}aside{position:sticky;top:12px;background:#eae7df}
  button,input,select,textarea{font:inherit;color:inherit;background:white;border-radius:8px;padding:10px;border:1px solid #d8dbd4;min-width:0;max-width:100%}button,summary{cursor:pointer}button:hover,.active{border-color:#997036;background:#fff4d9}button:disabled{opacity:.45;cursor:auto}.primary{background:#153d32;color:white}.primary:hover{background:#265748}
  .grid,.trio{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.trio{grid-template-columns:repeat(3,1fr)}.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}label{display:block;font-size:13px;margin:7px 0}input:not([type=checkbox]),textarea,select{width:100%;display:block}input[type=color]{max-width:42px;height:40px;padding:3px}input[type=range]{max-width:90px}textarea{resize:vertical}canvas{width:100%;display:block;background:white;touch-action:none;cursor:crosshair;border-radius:10px}img{max-width:100%}.trio img{display:block;height:54px;width:100%;object-fit:contain}#sky{display:none}#galaxy{margin-top:0!important}#guide{background:#132e35;color:#f5e8c4;padding:18px;border-radius:12px;margin:14px 0}#guide summary{font-size:16px}#outputs label{display:inline-block;margin-right:12px}#submitBox{padding:12px}#student{min-width:0}#flag{font-size:13px;color:#87622c}
- @media(max-width:850px){main{display:block}aside{position:static;margin-bottom:14px}:host{padding:8px}article,aside{padding:12px}}
- </style><small>01　 /　 DESIGNER GALAXY　　 CARATZON.COM</small><h2>${T('AI 首飾設計工作室|AI Jewellery Design Studio|Дизайн украшений')}</h2>
+ @media(max-width:850px){main{display:flex;flex-direction:column}main>*{width:100%}aside{position:static;margin-bottom:14px}:host{padding:8px}article,aside{padding:12px}}
+ </style><small>01　 /　 DESIGNER GALAXY　V7　　 CARATZON.COM</small><h2>${T('首飾設計工作室|AI Jewellery Design Studio|Дизайн украшений')}</h2>
  <div class="row"><button class="primary" id="create">${T('設計工作室|Studio|Студия')}</button><button id="race">${T('ZENJOYS 設計大賽|ZENJOYS competition|Конкурс ZENJOYS')}</button><button id="load">${T('我的作品 · 開啟草稿|Open design|Открыть проект')}</button><button id="save">${T('儲存草稿|Save draft|Сохранить')}</button></div>
- <div id="flag">${T('可手繪、修改參考圖及下載設計指令。AI 生圖及 3D 引擎待接入。|Sketch, annotate and export briefs. AI images and 3D not connected yet.|Рисуйте и сохраняйте задания. ИИ и 3D пока не подключены.')}</div>
+ <div id="flag">${T('上傳或繪圖 → 生成金屬效果圖或 3D 浮雕 → 確認成品。進階 AI 尚未接入。|Sketch, annotate and export briefs. AI images and 3D not connected yet.|Рисуйте и сохраняйте задания. ИИ и 3D пока не подключены.')}</div>
  <details id="guide"><summary>ZENJOYS　 /　 ${T('大賽中心 · 校內試用|Competition pilot|Пробный конкурс')}</summary><p>${T('示範主題「星軌」 · 把一段記憶化成可以佩戴的線條。|Orbit · Turn a memory into wearable lines.|Орбита · Превратите воспоминания в украшения.')}</p></details>
  <main id="bench"><aside><div class="trio">${['手繪草圖|Sketch|Эскиз','參考圖|Reference|Образец','定稿|Final|Итог'].map((v,i)=>'<button id="board'+i+'"><img alt="" hidden>'+T(v)+'</button>').join('')}</div>
  <div class="row"><button id="upload" class="primary">${T('＋ 上傳至此畫布|Upload here|Загрузить')}</button><input type="file" id="image" hidden accept="image/jpeg,image/png,image/webp"><button id="back">↶ ${T('復原|Undo|Назад')}</button><button id="forward">↷</button><button id="clear">${T('清空|Clear|Очистить')}</button></div>
@@ -697,9 +784,11 @@ function ui(){
  const u=URL.createObjectURL(f);try{if(f.size>15000000||!/^image\/(jpeg|png|webp)$/.test(f.type))throw Error();const p=new Image();p.src=u;await p.decode();if(p.width*p.height>40000000)throw Error();if(i!==index||!c.isConnected)return;
  if(artwork[i]&&!confirm(T('取代這張畫布？|Replace this board?|Заменить рисунок?')))return;remember();x.fillStyle='white';x.fillRect(0,0,1200,1200);const r=1200/Math.max(p.width,p.height);x.drawImage(p,(1200-p.width*r)/2,(1200-p.height*r)/2,p.width*r,p.height*r);commit();$('info').textContent='✓'
  }catch{$('info').textContent='JPG / PNG / WebP · max 15 MB, 40 MP'}finally{pending.clear();URL.revokeObjectURL(u)}};
- $('student').dispatchEvent(new Event('input'));refreshPics(index)
+ metal();$('student').dispatchEvent(new Event('input'));refreshPics(index)
 }
 function update(){firstPage=!!document.querySelector('#fn a.on[href="#1"]');host.hidden=!firstPage;if(firstPage&&(!sweet()||language!==document.documentElement.lang)){language=document.documentElement.lang;ui()}}
 const sweet=()=>$('paper');
 new MutationObserver(update).observe(document.getElementById('fn'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});update()
+})();
+
 })();
