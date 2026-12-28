@@ -9,10 +9,10 @@ zh:{shipping:"收货及联络资料",country:"配送国家 *",city:"城市 *",re
 };
 const form=document.getElementById('checkout'),button=document.getElementById('submitBtn'),status=document.getElementById('submitMsg');
 if(!form||!button)return;
-const langNow=()=>['ru','en','zh'].includes(localStorage.getItem('caratzon-lang'))?localStorage.getItem('caratzon-lang'):'ru';
+const langNow=()=>['ru','en','zh'].includes(document.documentElement.lang)?document.documentElement.lang:'en';
 const refresh=()=>{const w=words[langNow()];document.querySelectorAll('[data-store]').forEach(n=>{n.textContent=w[n.dataset.store]||''});button.textContent=w.submit;document.querySelector('.tiny[data-t="noPayment"]')?.replaceChildren(document.createTextNode(w.paymentPending));};
 refresh();
-document.getElementById('langBtn')?.addEventListener('click',()=>setTimeout(refresh,0));
+document.getElementById('langBtn')?.addEventListener('change',()=>setTimeout(refresh,0));
 /* app.js uses form.onsubmit; replace only that handler while retaining catalog/cart behaviour */
 form.onsubmit=async function(event){
 event.preventDefault();
@@ -20,9 +20,9 @@ const w=words[langNow()];
 if(!form.reportValidity())return;
 const chosen=products.filter(p=>cart[p.sku]>0);
 if(!chosen.length){status.textContent=w.fail;return;}
-const originalAmount=chosen.reduce((n,p)=>n+cart[p.sku]*(cart[p.sku]>=30&&p.wholesale>0?p.wholesale:p.retail),0);
+const originalAmount=chosen.reduce((n,p)=>n+cart[p.sku]*(cartCount()>=30&&p.wholesale>0?p.wholesale:p.retail),0);
 if(!Number.isFinite(originalAmount)||originalAmount<=0){status.textContent=w.fail;return;}
-const details=chosen.map(p=>`${p.sku} | ${p.zh} | qty=${cart[p.sku]} | unit_CNY=${cart[p.sku]>=30?p.wholesale:p.retail}`).join('\n');
+const details=chosen.map(p=>`${p.sku} | ${p.zh} | qty=${cart[p.sku]} | unit_CNY=${cartCount()>=30?p.wholesale:p.retail}`).join('\n');
 const delivery={country:form.elements.shipping_country.value,city:form.elements.shipping_city.value,region:form.elements.shipping_region.value,address:form.elements.shipping_address.value,postal:form.elements.shipping_postal.value};
 button.disabled=true;button.textContent=w.sending;status.textContent='';
 try{
@@ -42,7 +42,7 @@ try{
   res=await fetch(window.CARATZON_ORDER_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
    name:form.elements.customer_name.value, contact:form.elements.contact.value, notes:form.elements.notes.value,
    shipping:delivery,payment_status:'UNPAID',order_status:'PENDING_CONFIRMATION',
-   items:chosen.map(p=>({sku:p.sku,quantity:cart[p.sku],unit_cny:cart[p.sku]>=30?p.wholesale:p.retail})),
+   items:chosen.map(p=>({sku:p.sku,quantity:cart[p.sku],unit_cny:cartCount()>=30?p.wholesale:p.retail})),
    rate,total_rub:rate>0?Math.round(originalAmount*rate):null,total_cny:originalAmount,shipping_fee:null
   })});
  }else{

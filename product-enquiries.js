@@ -831,7 +831,7 @@ window.initProductEnquiries = (client, openLogin) => {
     });
     const list = node('div', '');
     body.append(presenceButton, button(ht(0), openAgentHistory), list);
-    const monitorIndicator = node('p', '🔔 Staff 通知：檢查中…');
+    const monitorIndicator = node('p', ({zh:"🔔 员工通知：检查中…",en:"🔔 Staff notifications: checking…",ru:"🔔 Уведомления: проверка…"}[document.documentElement.lang]));
     monitorIndicator.className = 'cz-staff-monitor-state';
     body.insertBefore(monitorIndicator, list);
     window.addEventListener('cz:staff-monitor', event => { if (current(ticket)) monitorIndicator.textContent = event.detail; }, {signal: (()=>{const ac=new AbortController();dialog.addEventListener('close',()=>ac.abort(),{once:true});return ac.signal})()});
@@ -1038,7 +1038,7 @@ window.initProductEnquiries = (client, openLogin) => {
         presenceButton.classList.add('cz-manager-presence');
         body.insertBefore(presenceButton, list);
         body.insertBefore(arrivals, list);
-        const monitorIndicator = node('p', '🔔 Staff 通知：檢查中…');
+        const monitorIndicator = node('p', ({zh:"🔔 员工通知：检查中…",en:"🔔 Staff notifications: checking…",ru:"🔔 Уведомления: проверка…"}[document.documentElement.lang]));
         monitorIndicator.className = 'cz-staff-monitor-state';
         body.insertBefore(monitorIndicator, list);
         window.addEventListener('cz:staff-monitor', event => { if (current(ticket)) monitorIndicator.textContent = event.detail; }, {signal: (()=>{const ac=new AbortController();dialog.addEventListener('close',()=>ac.abort(),{once:true});return ac.signal})()});
@@ -1100,7 +1100,7 @@ window.initProductEnquiries = (client, openLogin) => {
       userId = role = null; initialized = false; known.clear(); previousQueue = null;
       unreadByThread.clear(); activeStaffThreadId = null; broadcastUnread();
       unread = 0; if (bell) bell.hidden = true; badge.style.display = 'none';
-      report('🔔 Staff 通知：尚未登入或沒有權限');
+      report(({zh:"🔔 员工通知：未登录或没有权限",en:"🔔 Staff notifications: signed out or no access",ru:"🔔 Уведомления: нет входа или доступа"}[document.documentElement.lang]));
     };
     const notify = (message, threadId) => {
       if (threadId != null) {
@@ -1136,7 +1136,7 @@ window.initProductEnquiries = (client, openLogin) => {
           // A missing agent function is expected on older installations.
           role = admin.data === true ? 'admin' : agent.data === true ? 'agent' : 'none';
           if (bell) bell.hidden = role === 'none';
-          report(role === 'none' ? '🔔 Staff 通知：沒有客服權限' : '🔔 Staff 通知：已連接，正在監察新訊息');
+          report(role === 'none' ? ({zh:"🔔 员工通知：没有客服权限",en:"🔔 Staff notifications: no staff access",ru:"🔔 Уведомления: нет прав сотрудника"}[document.documentElement.lang]) : ({zh:"🔔 员工通知：已连接，正在监控新消息",en:"🔔 Staff notifications: connected; monitoring new messages",ru:"🔔 Уведомления: подключено, проверка новых сообщений"}[document.documentElement.lang]));
         }
         if (role === 'none') return;
         if (role === 'admin') {
@@ -1161,10 +1161,10 @@ window.initProductEnquiries = (client, openLogin) => {
           previousQueue = next;
         }
         initialized = true;
-        report('🔔 Staff 通知：運作中 · 每 5 秒檢查 · 未讀 ' + unread + ' 則');
+        report(({zh:'🔔 员工通知：运行中 · 每 5 秒检查 · 未读 '+unread+' 条',en:'🔔 Staff notifications: active · checks every 5 seconds · '+unread+' unread',ru:'🔔 Уведомления: активно · каждые 5 секунд · непрочитанных: '+unread}[document.documentElement.lang]));
       } catch (error) {
         console.warn('Staff notifications: unable to read permitted chat updates', error);
-        report('⚠️ Staff 通知：讀取失敗，請檢查 Supabase 權限及網絡');
+        report(({zh:"⚠️ 员工通知：读取失败，请检查 Supabase 权限和网络",en:"⚠️ Staff notifications: check Supabase permissions and network",ru:"⚠️ Уведомления: проверьте права Supabase и сеть"}[document.documentElement.lang]));
       } finally { busy = false; }
     };
     const begin = () => {
