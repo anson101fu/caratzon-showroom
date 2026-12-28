@@ -1,482 +1,1645 @@
 <!doctype html>
-<html lang="ru">
+
+<html lang="ru" translate="no">
+
 <head>
+<meta name="google" content="notranslate">
+<script id="cz-language-bootstrap">(()=>{let saved;try{saved=localStorage.getItem('caratzon-lang')}catch(e){}const locale=(navigator.language||'en').toLowerCase();const chosen=['ru','en','zh'].includes(saved)?saved:locale.startsWith('zh')?'zh':locale.startsWith('ru')?'ru':'en';document.documentElement.lang=chosen;})();</script>
+
   <meta charset="utf-8"/>
+
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
+
   <meta name="description" content="caratzon.com — jewelry and accessories showroom, Russian and English."/>
+
   <title>CARATZON.COM | Fashion Jewelry Online Store</title>
+
   <link rel="stylesheet" href="styles.css?v=10b"/>
+
 <link rel="stylesheet" href="fashion-d.css?v=1"/>
+
   <link rel="stylesheet" href="editorial-v2.css?v=1"/>
+
   <link rel="stylesheet" href="fashion-a-v3.css?v=1"/>
+
   <link rel="stylesheet" href="fashion-a-v4.css?v=1"/>
+
   <link rel="stylesheet" href="fashion-categories-v6.css?v=1"/>
+
   <link rel="stylesheet" href="fashion-categories-v9.css?v=1"/>
+
 <link rel="stylesheet" href="fashion-categories-v10.css?v=1"/>
+
   <link rel="stylesheet" href="store-v5.css?v=1"/>
+
   <link rel="stylesheet" href="how-to-order-v7.css?v=1"/>
+
   <link rel="stylesheet" href="checkout-luxury-v8.css?v=1"/>
+
   <link rel="stylesheet" href="hero-carousel-v11.css?v=2"/>
-<link rel="stylesheet" href="store-language-v12.css?v=1"/>
+
+
+
   <link rel="stylesheet" href="member-v13.css?v=1"/>
+
   <link rel="stylesheet" href="product-enquiries.css?v=8">
+
   <style>
+
     /* Keep the catalogue image and its letterboxing on one white surface. */
+
     #grid.product-grid .product > .photo {
+
       position: relative;
+
       width: 100%;
+
       background: #fff;
+
     }
+
     #grid.product-grid .product > .photo > .zoom-trigger {
+
       position: absolute;
+
       inset: 0;
+
       background: #fff;
+
     }
+
     #grid.product-grid .product > .photo > .zoom-trigger > img {
+
       display: block;
+
       background: #fff;
+
       position: absolute;
+
       top: 50%;
+
       left: 50%;
+
       width: auto;
+
       height: auto;
+
       max-width: 100%;
+
       max-height: 100%;
+
       translate: calc(-50% + var(--card-image-x, 0%)) calc(-50% + var(--card-image-y, 0%));
+
       scale: var(--card-image-scale, 1);
+
     }
+
     .header .nav a {
+
       display: inline-flex;
+
       align-items: center;
+
       min-height: 44px;
+
     }
+
     #storeHow { scroll-margin-top: 100px; }
+
     @media (max-width: 650px) {
+
       .header { height: auto !important; }
+
       .header-inner {
+
         display: grid;
+
         grid-template-columns: minmax(0, 1fr) auto;
+
         grid-template-areas: "brand actions" "nav nav";
+
         grid-template-rows: minmax(68px, auto) auto;
+
         align-items: center;
+
         height: auto;
+
       }
+
       .header-inner > .brand { grid-area: brand; }
+
       .header-inner > .actions { grid-area: actions; }
+
       .header-inner > .nav {
+
         grid-area: nav;
+
         display: flex;
+
         justify-content: center;
+
         gap: clamp(12px, 5vw, 32px);
+
         border-top: 1px solid #e9e1d9;
+
       }
+
       .header .nav a { padding-inline: .5rem; }
+
       #storeHow { scroll-margin-top: 130px; }
+
     }
 
     [data-about-lang] { display: none; }
+
     html:lang(ru) [data-about-lang="ru"],
+
     html:lang(en) [data-about-lang="en"],
+
     html:lang(zh) [data-about-lang="zh"] { display: revert; }
+
     #about-showroom {
+
       scroll-margin-top: 100px;
+
       background: #f4eee8;
+
       color: #342921;
+
       padding: clamp(3rem, 7vw, 7rem) clamp(1rem, 5vw, 5rem);
+
     }
+
     .showroom-about-inner { max-width: 72rem; margin-inline: auto; }
+
     .showroom-about-intro { max-width: 50rem; margin-bottom: 2rem; }
+
     #showroom-about-title { font-size: clamp(2rem, 6vw, 4.5rem); line-height: 1.1; margin: .45em 0 .35em; }
+
     .showroom-about-intro p:last-child, .showroom-about-card p { line-height: 1.7; margin: 0; }
+
     .showroom-about-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+
     .showroom-about-card { padding: clamp(1rem, 2.5vw, 2rem); background: #fffaf6; border: 1px solid #e6d9ce; }
+
     .showroom-about-card h3 { font-size: 1.2rem; line-height: 1.3; margin: 0 0 .65rem; }
+
     .showroom-about-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-top: 1.6rem; }
+
     .showroom-about-links > a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .2em; }
+
     .showroom-about-links > a:first-child { background: #342921; color: #fffaf6; padding: .5rem 1rem; text-decoration: none; }
+
     @media (max-width: 800px) {
+
       .showroom-about-grid { grid-template-columns: 1fr; }
+
     }
+
     @media (max-width: 650px) {
+
       #about-showroom { scroll-margin-top: 130px; }
+
       .header-inner > .nav { gap: clamp(4px, 2vw, 12px); }
+
     }
-  
+
 /* CARATZON OEM enquiry form V2: isolated from checkout, members, and Live Chat */
+
 #cz-oem-enquiry-wrap[hidden]{display:none!important}
+
 #cz-oem-enquiry-wrap{margin-top:25px;padding:clamp(16px,3vw,30px);background:#fffaf6;border:1px solid #d8c9bb}
+
 .cz-oem-form-head h3{font:400 clamp(24px,3vw,34px)/1.3 Georgia,serif;margin:0 0 10px}
+
 .cz-oem-form-head p{font-size:14px;color:#6b594d;line-height:1.65;margin:0 0 21px}
+
 .cz-oem-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 19px}
+
 #cz-oem-enquiry-form label{display:flex;flex-direction:column;gap:7px;font-size:13px}
+
 #cz-oem-enquiry-form input:not([type=checkbox]),#cz-oem-enquiry-form select,#cz-oem-enquiry-form textarea{width:100%;box-sizing:border-box;background:#fff;border:1px solid #d8c8bb;border-radius:0;padding:12px 13px;color:#30261f;font:inherit;font-size:14px;min-height:44px}
+
 #cz-oem-enquiry-form input[type=file]{max-width:100%;font-size:12px!important;cursor:pointer}
+
 #cz-oem-enquiry-form input:focus-visible,#cz-oem-enquiry-form textarea:focus-visible,#cz-oem-enquiry-form select:focus-visible{outline:2px solid #997058;outline-offset:2px}
+
 #cz-oem-enquiry-form .cz-oem-block{margin-top:17px}
+
 #cz-oem-enquiry-form .cz-oem-block textarea{min-height:120px;resize:vertical}
+
 #cz-oem-enquiry-form .cz-oem-attachments{border:1px solid #e5d9cf;margin:19px 0 0;padding:14px 15px 17px;min-width:0}
+
 #cz-oem-enquiry-form .cz-oem-attachments legend{font-size:13px;padding:0 6px}
+
 #cz-oem-enquiry-form .cz-oem-consent{display:flex;flex-direction:row;align-items:flex-start;gap:10px;margin-top:16px;line-height:1.6}
+
 #cz-oem-enquiry-form .cz-oem-consent input{margin-top:4px;flex-shrink:0}
+
 .cz-oem-file-status{font-size:12px;color:#a03c34;min-height:17px;margin:8px 0}
+
 .cz-oem-submit{margin-top:16px!important}
+
 .cz-oem-fineprint{font-size:12px;color:#78675b;line-height:1.65;margin:14px 0 0}
+
 .cz-oem-honey{position:absolute!important;left:-10000px!important;opacity:0!important;height:0!important;width:0!important;pointer-events:none!important}
+
 @media(max-width:650px){.cz-oem-form-grid{grid-template-columns:1fr}#cz-oem-enquiry-wrap{padding:17px}}
+
 </style>
 
 <style id="cz-notification-style">
+
 .cz-staff-monitor-state{padding:8px 10px;background:#f3f6f2;border:1px solid #dfe9dc;color:#315638;font-size:12px;margin:8px 0}#czNoticeBtn{position:relative;border:1px solid #d9cfc5;background:#fff;color:#342921;padding:9px 11px;font-size:12px;cursor:pointer;white-space:nowrap}
+
 #czNoticePanel{position:fixed;right:18px;top:85px;width:min(350px,calc(100vw - 36px));background:#fff;color:#342921;box-shadow:0 12px 38px #0002;border:1px solid #ddd0c5;z-index:10000;padding:19px;font:14px/1.55 Arial,sans-serif}
+
 #czNoticePanel[hidden]{display:none!important}#czNoticePanel h3{margin:0 0 8px;font-size:18px}#czNoticePanel p{margin:8px 0;color:#5e554f}#czNoticePanel button{margin:5px 5px 0 0;border:1px solid #bfb0a3;background:#faf6f1;padding:9px 12px;cursor:pointer;color:#342921}#czNoticeStatus{font-size:12px!important}
+
 </style>
+
   <!-- V7: taller live-chat window; preserve existing chat logic and notifications -->
+
   <style id="cz-chat-height-v7">
+
     #cz-enquiry-dialog.cz-chat-floating[open] {
+
       height: min(35rem, calc(100dvh - var(--cz-chat-bottom) - 1rem));
+
       max-height: calc(100dvh - var(--cz-chat-bottom) - 1rem);
+
       display: flex;
+
       flex-direction: column;
+
       overflow: hidden;
+
     }
+
     #cz-enquiry-dialog.cz-chat-floating:not([open]) { display: none; }
+
     #cz-enquiry-dialog.cz-chat-floating > header { flex: 0 0 auto; }
+
     #cz-enquiry-dialog.cz-chat-floating > div:not(.unused) {
+
       display: flex;
+
       flex-direction: column;
+
       flex: 1 1 auto;
+
       min-height: 0;
+
       overflow-y: auto;
+
     }
+
     #cz-enquiry-dialog.cz-chat-floating .cz-live-transcript {
+
       flex: 1 1 auto;
+
       min-height: 7rem;
+
       max-height: none;
+
       overflow-y: auto;
+
       overscroll-behavior: contain;
+
     }
+
     #cz-enquiry-dialog.cz-chat-floating .cz-chat-compose,
+
     #cz-enquiry-dialog.cz-chat-floating .cz-chat-contact {
+
       flex: 0 0 auto;
+
     }
+
     @media (max-height: 550px) {
+
       #cz-enquiry-dialog.cz-chat-floating .cz-live-transcript { min-height: 3rem; }
+
     }
+
   </style>
+
 <style id="cz-b2b-inline-style">
+
 .cz-b2b-hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+
 .cz-b2b-hero-actions .cta{margin:0!important;display:inline-flex;justify-content:center;align-items:center;text-decoration:none;min-height:48px;padding:12px 22px;box-sizing:border-box}
+
 .cz-b2b-oem-link{display:inline-flex;justify-content:center;align-items:center;min-height:48px;padding:12px 20px;border:1px solid #392c24;color:#392c24;background:#fffaf6;text-decoration:none;font-size:14px;box-sizing:border-box}
+
 .cz-b2b-oem-link:hover,.cz-b2b-oem-link:focus-visible{background:#eee2d8}
+
 #cz-b2b-oem-section{scroll-margin-top:120px;background:#f6f0eb;color:#392c24;padding:clamp(38px,6vw,84px) clamp(20px,6vw,80px)}
+
 .cz-b2b-inner{max-width:1080px;margin-inline:auto}.cz-b2b-kicker{font-size:12px;letter-spacing:.18em;color:#926e59}
+
 #cz-b2b-oem-title{font:400 clamp(29px,4vw,52px)/1.2 Georgia,serif;margin:16px 0 19px}
+
 #cz-b2b-lead{max-width:760px;line-height:1.8}.cz-b2b-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:26px 0}
+
 .cz-b2b-service-grid>div{padding:20px;border:1px solid #decfc4;background:#fffaf6}
+
 .cz-b2b-contact{background:#392c24;color:#fff;border:1px solid #392c24;padding:14px 22px;cursor:pointer;font:inherit}
+
 .cz-b2b-note{font-size:12px;color:#79685d;margin:20px 0 0}
+
 @media(max-width:650px){.cz-b2b-hero-actions .cta,.cz-b2b-oem-link{width:100%}.cz-b2b-service-grid{grid-template-columns:1fr}}
+
 </style>
-</head>
+
+
+<!-- CARATZON catalogue: left-side category navigation; original category select and filtering logic are preserved -->
+<style id="cz-catalog-sidebar-style">
+#collection .cz-catalog-layout{display:grid;grid-template-columns:205px minmax(0,1fr);align-items:start;gap:28px;min-width:0}
+#collection .cz-catalog-sidebar{position:sticky;top:100px;align-self:start;min-width:0}
+#collection .cz-catalog-sidebar h3{font:600 15px/1.5 Arial,sans-serif;letter-spacing:.02em;color:#362c26;margin:4px 0 14px}
+#collection #czSidebarCategories{display:flex;flex-direction:column;gap:5px}
+#collection .cz-sidebar-item{display:block;width:100%;border:0;background:transparent;border-radius:5px;text-align:left;padding:12px 13px;font:400 14px/1.4 Arial,sans-serif;color:#67584c;cursor:pointer;transition:background-color .18s,color .18s}
+#collection .cz-sidebar-item:hover{background:#eee5de;color:#30251e}
+#collection .cz-sidebar-item[aria-pressed="true"]{background:#30251e;color:#fff;font-weight:600}
+#collection .cz-sidebar-item:focus-visible{outline:2px solid #9b765e;outline-offset:2px}
+#collection .cz-catalog-main{min-width:0}
+#collection .toolbar #category{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;pointer-events:none!important;clip-path:inset(50%)!important}
+#collection .cz-catalog-main .toolbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#collection .cz-catalog-main .toolbar .searchbox{flex:1 1 290px;min-width:180px}
+#collection .cz-catalog-main .toolbar #sort{flex:0 1 180px}
+#collection .cz-catalog-main #grid.product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:1050px){#collection .cz-catalog-layout{grid-template-columns:175px minmax(0,1fr);gap:18px}#collection .cz-catalog-main #grid.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#collection .cz-catalog-layout{display:block}#collection .cz-catalog-sidebar{position:static;margin-bottom:18px}#collection #czSidebarCategories{flex-direction:row;overflow-x:auto;gap:7px;padding:0 0 8px;scrollbar-width:thin}#collection .cz-sidebar-item{width:auto;flex:0 0 auto;white-space:nowrap;border:1px solid #e5d8cd;padding:9px 13px}#collection .cz-catalog-sidebar h3{margin-bottom:8px}#collection .cz-catalog-main #grid.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:440px){#collection .cz-catalog-main #grid.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#collection .cz-catalog-main .toolbar .searchbox{flex-basis:100%}}
+</style>
+
+<style id="cz-mix-wholesale-style">
+.hero .cz-mix-wholesale-note{margin:17px 0 0;color:#98715b;font:400 13px/1.65 Arial,"Noto Sans SC",sans-serif;letter-spacing:.035em}
+@media(max-width:650px){.hero .cz-mix-wholesale-note{font-size:12px;margin-top:14px}}
+</style>
+
+<!-- Temporary pause of public Live Chat UI; retain enquiry JS and stored data. -->
+<style id="cz-livechat-temporarily-hidden">
+  #cz-chat-launcher, #czChatBtn, #czLiveChatBtn, #liveChatBtn,
+  #cz-enquiry-fab, #cz-enquiry-launcher, .cz-chat-fab, .cz-chat-launcher,
+  .cz-livechat-trigger, .cz-live-chat-trigger, [data-open-live-chat],
+  [data-live-chat-trigger], [data-chat-launcher],
+  #cz-enquiry-dialog.cz-chat-floating { display:none!important; }
+  [data-cz-livechat-paused] { display:none!important; }
+</style>
+
+<style id="cz-product-enquiry-premium-v1">
+/* CARATZON product enquiry — visual restyle only; submission logic unchanged. */
+#cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager),
+#cz-product-enquiry-dialog,
+dialog.cz-product-enquiry {
+  box-sizing:border-box;
+  width:min(92vw,580px);
+  max-width:580px;
+  max-height:min(88dvh,850px);
+  overflow-y:auto;
+  padding:clamp(24px,4vw,40px) !important;
+  border:1px solid #e6dacf !important;
+  border-radius:8px !important;
+  background:#faf6f2 !important;
+  color:#332822 !important;
+  box-shadow:0 24px 75px rgba(43,32,27,.22) !important;
+  font-family:inherit;
+}
+#cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager)::backdrop,
+#cz-product-enquiry-dialog::backdrop,
+dialog.cz-product-enquiry::backdrop {
+  background:rgba(29,22,19,.56);
+  backdrop-filter:blur(3px);
+}
+#cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager)::before,
+#cz-product-enquiry-dialog::before,
+dialog.cz-product-enquiry::before {
+  content:"CARATZON.COM  /  PRODUCT ENQUIRY";
+  display:block;
+  color:#a17861;
+  letter-spacing:.18em;
+  font-size:10px;
+  font-weight:600;
+  margin:0 48px 15px 0;
+}
+#cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager) h1,
+#cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager) h2,
+#cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager) h3,
+#cz-product-enquiry-dialog h1,#cz-product-enquiry-dialog h2,#cz-product-enquiry-dialog h3,
+dialog.cz-product-enquiry h1,dialog.cz-product-enquiry h2,dialog.cz-product-enquiry h3 {
+  color:#342721 !important;
+  font-family:Georgia,"Noto Serif SC","Songti SC",serif !important;
+  font-size:clamp(22px,3vw,29px) !important;
+  line-height:1.3 !important;
+  font-weight:400 !important;
+  margin:0 52px 25px 0 !important;
+  overflow-wrap:anywhere;
+}
+#cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager) label,
+#cz-product-enquiry-dialog label,
+dialog.cz-product-enquiry label {
+  display:block;
+  color:#735b4e !important;
+  font-size:13px !important;
+  font-weight:500;
+  margin:14px 0 8px !important;
+  letter-spacing:.02em;
+}
+#cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager) :is(input:not([type=hidden]),select,textarea),
+#cz-product-enquiry-dialog :is(input:not([type=hidden]),select,textarea),
+dialog.cz-product-enquiry :is(input:not([type=hidden]),select,textarea) {
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-height:46px;
+  padding:12px 14px !important;
+  border:1px solid #d9ccc1 !important;
+  border-radius:5px !important;
+  background:#fffdfb !important;
+  color:#342721 !important;
+  font:inherit !important;
+  font-size:14px !important;
+  outline:none;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+#cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager) textarea,
+#cz-product-enquiry-dialog textarea,
+dialog.cz-product-enquiry textarea {
+  min-height:120px !important;
+  resize:vertical;
+}
+#cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager) :is(input,select,textarea):focus,
+#cz-product-enquiry-dialog :is(input,select,textarea):focus,
+dialog.cz-product-enquiry :is(input,select,textarea):focus {
+  border-color:#aa836e !important;
+  box-shadow:0 0 0 3px rgba(170,131,110,.13) !important;
+}
+#cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager) button[type=submit],
+#cz-product-enquiry-dialog button[type=submit],
+dialog.cz-product-enquiry button[type=submit] {
+  min-width:145px;
+  min-height:46px;
+  margin-top:22px !important;
+  padding:12px 28px !important;
+  border:1px solid #352822 !important;
+  border-radius:4px !important;
+  background:#352822 !important;
+  color:#fffaf6 !important;
+  font-weight:600;
+  cursor:pointer;
+  transition:background .15s ease,transform .15s ease;
+}
+#cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager) button[type=submit]:hover,
+#cz-product-enquiry-dialog button[type=submit]:hover,
+dialog.cz-product-enquiry button[type=submit]:hover {
+  background:#735342 !important;
+  transform:translateY(-1px);
+}
+/* Keep close controls discreet and distinct from submit. */
+#cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager) :is(button[aria-label*=Close],button[aria-label*=close],button[aria-label*=关闭],button[aria-label*=關閉],.cz-enquiry-close),
+#cz-product-enquiry-dialog :is(button[aria-label*=Close],button[aria-label*=close],.cz-enquiry-close),
+dialog.cz-product-enquiry :is(button[aria-label*=Close],button[aria-label*=close],.cz-enquiry-close) {
+  border:1px solid #d7c9bd !important;
+  border-radius:4px !important;
+  background:transparent !important;
+  color:#5f4c42 !important;
+  padding:8px 12px !important;
+}
+@media(max-width:600px) {
+  #cz-enquiry-dialog:not(.cz-chat-floating):not(.cz-enquiry-manager),
+  #cz-product-enquiry-dialog,
+  dialog.cz-product-enquiry {
+    width:calc(100vw - 24px) !important;
+    padding:26px 19px !important;
+    max-height:calc(100dvh - 28px);
+  }
+}
+</style>
+
+
+<style id="cz-member-price-mode">
+.cz-price-locked{font-size:13px;line-height:1.5;color:#93705e;margin:12px 0!important;font-weight:500}
+.cz-price-login{display:inline-flex;justify-content:center;align-items:center;padding:10px 16px;min-height:41px;border:1px solid #3c2e28;border-radius:3px;background:#3c2e28;color:#fffaf6;cursor:pointer;font:inherit;font-size:12px}
+.cz-price-login:hover{background:#684a3b}
+#v9Detail:not([hidden]) .v9-detail-info:has(.cz-price-locked) .v9-quick,
+#v9Detail:not([hidden]) .v9-detail-info:has(.cz-price-locked) .v9-qty{display:none!important}
+body:not(.cz-member-signed-in) #v9Max,
+body:not(.cz-member-signed-in) #sort option[value="priceAsc"],
+body:not(.cz-member-signed-in) #sort option[value="priceDesc"]{display:none!important}
+body:not(.cz-member-signed-in) .v9-tools-row label:has(#v9Max){display:none!important}
+</style>
+
+<style id="cz-guest-enquiry-style">
+.cz-guest-enquiry-open{width:100%;max-width:320px;margin:12px 0 2px;padding:13px 18px;background:#fffaf6;border:1px solid #9e7e6c;color:#352820;font:inherit;font-size:14px;cursor:pointer;transition:background .2s}
+.cz-guest-enquiry-open:hover{background:#efe5dd}
+#cz-guest-product-dialog{box-sizing:border-box;width:min(92vw,570px);max-height:90dvh;overflow-y:auto;border:1px solid #e4d7cc;border-radius:8px;padding:0;background:#faf6f2;color:#342821;box-shadow:0 24px 70px #0004}
+#cz-guest-product-dialog::backdrop{background:rgba(29,23,20,.62);backdrop-filter:blur(3px)}
+#cz-guest-product-dialog .czgp-inner{padding:clamp(24px,4vw,38px)}
+#cz-guest-product-dialog .czgp-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+#cz-guest-product-dialog .czgp-kicker{font-size:10px;letter-spacing:.18em;color:#9e745f;margin:0 0 12px}
+#cz-guest-product-dialog h2{font:400 clamp(25px,4vw,33px)/1.2 Georgia,'Noto Serif SC',serif;margin:0 0 10px;color:#31251f}
+#cz-guest-product-dialog .czgp-close{background:transparent;border:1px solid #e4d8cf;border-radius:50%;width:38px;height:38px;flex-shrink:0;color:#49392f;font-size:22px;cursor:pointer}
+#cz-guest-product-dialog .czgp-summary{font-size:13px;color:#7b6254;line-height:1.6;padding:13px 0 18px;border-bottom:1px solid #e7dad0;margin-bottom:18px}
+#cz-guest-product-dialog label{display:block;color:#645044;font-size:13px;margin:13px 0 7px}
+#cz-guest-product-dialog :is(input,select,textarea){box-sizing:border-box;width:100%;min-height:44px;padding:12px 13px;font:inherit;font-size:14px;border:1px solid #d8c9bd;border-radius:4px;background:white;color:#322720}
+#cz-guest-product-dialog textarea{min-height:115px;resize:vertical}
+#cz-guest-product-dialog :is(input,select,textarea):focus{outline:2px solid #b99379;outline-offset:1px}
+#cz-guest-product-dialog .czgp-submit{margin-top:22px;min-height:46px;padding:12px 30px;border:0;background:#342821;color:white;border-radius:4px;font:inherit;font-size:14px;cursor:pointer}
+#cz-guest-product-dialog .czgp-submit:disabled{opacity:.55;cursor:wait}
+#cz-guest-product-dialog .czgp-note{font-size:11px;color:#8b7567;line-height:1.6;margin-top:15px}
+#cz-guest-product-dialog .czgp-status{font-size:13px;line-height:1.6;margin-top:13px;min-height:20px}
+</style>
+<style id="czgp-photo-email-style">
+#czgp-product.czgp-summary{display:flex;align-items:center;gap:14px;padding:13px 15px;margin:12px 0 21px;background:#fffaf6;border:1px solid #e2d8cf;border-radius:6px;min-height:70px;box-sizing:border-box}
+.czgp-preview-image{width:76px;height:76px;object-fit:contain;background:#fff;flex:0 0 auto;border:1px solid #efe7df;border-radius:4px}
+.czgp-preview-info{min-width:0;display:flex;flex-direction:column;gap:8px}
+.czgp-preview-info strong{font-size:16px;line-height:1.35;color:#392a23;font-weight:600;overflow-wrap:anywhere}
+.czgp-preview-info span{color:#9a7562;letter-spacing:.08em;font-size:11px;overflow-wrap:anywhere}
+</style>
+  <!-- B2B: hide decorative popular-categories cards; keep DOM for existing category scripts. -->
+  <style id="cz-b2b-hide-featured-categories">#fashionCategories { display: none !important; }</style>
+
+<style id="cz-oem-premium-form-v3">
+/* CARATZON.COM B2B — OEM/ODM form redesign; original field names, handlers and delivery remain untouched. */
+#cz-oem-enquiry-wrap[hidden]{display:none!important}
+#cz-oem-enquiry-wrap{
+  position:relative;max-width:1000px;margin:34px auto 8px!important;
+  padding:clamp(26px,5vw,56px)!important;
+  background:#fffdfb!important;border:1px solid #e8dcd2!important;
+  border-radius:12px!important;box-shadow:0 22px 65px rgba(65,45,34,.08);
+  color:#342820;overflow:hidden
+}
+#cz-oem-enquiry-wrap:before{
+  content:"CARATZON.COM  /  BESPOKE JEWELRY";
+  display:block;letter-spacing:.23em;font:600 10px/1.5 Arial,sans-serif;
+  color:#a77f6b;margin-bottom:20px
+}
+#cz-oem-enquiry-wrap .cz-oem-form-head{
+  position:relative;padding-bottom:25px;margin-bottom:30px;
+  border-bottom:1px solid #e9dfd6
+}
+#cz-oem-enquiry-wrap .cz-oem-form-head h3{
+  font:400 clamp(28px,3.5vw,42px)/1.24 Georgia,"Noto Serif SC","Songti SC",serif!important;
+  letter-spacing:.015em;color:#362923!important;margin:0 0 14px!important
+}
+#cz-oem-enquiry-wrap .cz-oem-form-head p{
+  max-width:710px;margin:0!important;color:#857064!important;
+  font-size:14px!important;line-height:1.85!important
+}
+#cz-oem-enquiry-form{display:block}
+#cz-oem-enquiry-form .cz-oem-form-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:22px 23px!important
+}
+#cz-oem-enquiry-form label{
+  display:flex!important;flex-direction:column!important;gap:9px!important;
+  min-width:0;margin:0!important;color:#604c40!important;
+  font-size:13px!important;font-weight:500!important;line-height:1.5!important
+}
+#cz-oem-enquiry-form label > span:first-child{
+  color:#645145;font-size:13px;letter-spacing:.015em
+}
+#cz-oem-enquiry-form input:not([type=checkbox]):not([type=file]),
+#cz-oem-enquiry-form select,
+#cz-oem-enquiry-form textarea{
+  appearance:auto;box-sizing:border-box!important;width:100%!important;
+  min-height:52px!important;padding:14px 16px!important;
+  border:1px solid #dcd0c5!important;border-radius:6px!important;
+  color:#372a22!important;background:#fbf8f5!important;
+  font-size:14px!important;line-height:1.5!important;
+  transition:border-color .18s,box-shadow .18s,background .18s
+}
+#cz-oem-enquiry-form input::placeholder,
+#cz-oem-enquiry-form textarea::placeholder{color:#9f8c80;opacity:1}
+#cz-oem-enquiry-form :is(input,select,textarea):focus{
+  outline:none!important;border-color:#a77e65!important;
+  background:#fff!important;box-shadow:0 0 0 3px rgba(167,126,101,.13)!important
+}
+#cz-oem-enquiry-form .cz-oem-block{
+  margin-top:28px!important;display:flex!important;flex-direction:column!important
+}
+#cz-oem-enquiry-form .cz-oem-block textarea{
+  min-height:160px!important;resize:vertical!important
+}
+#cz-oem-enquiry-form .cz-oem-attachments{
+  min-width:0;margin:30px 0 0!important;padding:28px!important;
+  border:1px dashed #cdb8a7!important;border-radius:9px!important;
+  background:#f8f2ed!important
+}
+#cz-oem-enquiry-form .cz-oem-attachments legend{
+  padding:0 10px!important;font-size:13px!important;
+  color:#80634f!important;font-weight:600!important
+}
+#cz-oem-enquiry-form .cz-oem-attachments .cz-oem-form-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important
+}
+#cz-oem-enquiry-form input[type=file]{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;max-width:100%!important;min-width:0;
+  min-height:92px!important;padding:17px 12px!important;
+  border:1px solid #e1d3c7!important;border-radius:7px!important;
+  background:#fffdfb!important;color:#8f7b70!important;
+  font-size:11px!important;line-height:1.7!important;cursor:pointer
+}
+#cz-oem-enquiry-form input[type=file]::file-selector-button{
+  display:block;margin:0 0 10px;padding:9px 12px;
+  border:1px solid #c7b2a3;border-radius:4px;background:#f0e5dc;
+  color:#49382d;font:600 12px Arial,sans-serif;cursor:pointer
+}
+#cz-oem-file-status{min-height:0!important;margin:8px 0!important}
+#cz-oem-enquiry-form .cz-oem-consent{
+  display:flex!important;flex-direction:row!important;align-items:flex-start!important;
+  gap:12px!important;margin-top:26px!important;font-size:12px!important;
+  color:#79665b!important;line-height:1.8!important
+}
+#cz-oem-enquiry-form .cz-oem-consent input[type=checkbox]{
+  accent-color:#4c372c;width:16px;height:16px;margin:3px 0 0!important;flex:none
+}
+#cz-oem-enquiry-form .cz-oem-submit{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:52px!important;min-width:225px;margin:25px 0 0!important;
+  padding:15px 28px!important;border:1px solid #3b2b23!important;
+  border-radius:5px!important;background:#3b2b23!important;
+  color:#fffdfb!important;font-size:14px!important;font-weight:600!important;
+  letter-spacing:.04em;transition:transform .18s,background .18s;cursor:pointer
+}
+#cz-oem-enquiry-form .cz-oem-submit:hover{
+  background:#6d4b39!important;transform:translateY(-1px)
+}
+#cz-oem-enquiry-form .cz-oem-fineprint{
+  max-width:770px;font-size:11px!important;color:#9b897c!important;
+  line-height:1.8!important;margin:18px 0 0!important
+}
+@media(max-width:700px){
+  #cz-oem-enquiry-wrap{padding:28px 19px!important;margin-top:20px!important}
+  #cz-oem-enquiry-form .cz-oem-form-grid,
+  #cz-oem-enquiry-form .cz-oem-attachments .cz-oem-form-grid{
+    grid-template-columns:1fr!important;gap:18px!important
+  }
+  #cz-oem-enquiry-form .cz-oem-attachments{padding:20px 15px!important}
+  #cz-oem-enquiry-form input[type=file]{min-height:66px!important}
+  #cz-oem-enquiry-form .cz-oem-submit{width:100%;min-width:0}
+}
+</style>
+
+
+<style id="cz-brand-typography-v1">
+/* Option C: Classic boutique wordmark — mixed case, elegant serif, balanced weight. */
+.header .brand,
+.header a.brand,
+footer .footerbrand,
+#showroom-about-title,
+.cz-brand-wordmark {
+  font-family: Georgia, "Times New Roman", "Noto Serif SC", serif !important;
+  font-style: normal !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: .025em !important;
+}
+.header .brand,
+.header a.brand {
+  color: #352b27 !important;
+  letter-spacing: .055em !important;
+  font-size: clamp(20px, 2.2vw, 27px) !important;
+  white-space: nowrap;
+}
+.header .brand small,
+.header a.brand small {
+  display: block;
+  font-family: "Helvetica Neue", Arial, sans-serif !important;
+  font-weight: 500 !important;
+  font-style: normal !important;
+  letter-spacing: .27em !important;
+  text-transform: uppercase !important;
+}
+footer .footerbrand {
+  color: #fffaf6 !important;
+  font-size: clamp(27px, 3vw, 37px) !important;
+  letter-spacing: .065em !important;
+}
+#showroom-about-title {
+  color: #352b27 !important;
+  font-size: clamp(36px, 5vw, 66px) !important;
+  line-height: 1.18 !important;
+  letter-spacing: -.015em !important;
+  overflow-wrap: anywhere;
+}
+.cz-brand-wordmark {
+  font-weight: 600 !important;
+  letter-spacing: .01em !important;
+  color: inherit !important;
+}
+@media (max-width:600px) {
+  .header a.brand { font-size: 21px !important; letter-spacing: .025em !important; }
+  #showroom-about-title { font-size: clamp(31px, 8vw, 43px) !important; }
+}
+</style>
+<style>.cz-sales-copy{margin:16px 0;padding:15px 0;border-top:1px solid #dcd4c9;border-bottom:1px solid #dcd4c9}.cz-sales-copy h3{font-size:14px;letter-spacing:.035em;margin:0 0 8px;color:#735d42}.cz-sales-copy p{font-size:14px;line-height:1.85;white-space:pre-line;margin:0;color:inherit}.cz-product-weight{font-size:13px}</style>
+<style id="cz-language-layout-css">
+html{scroll-padding-top:calc(var(--cz-header-height, 100px) + 10px)}
+#collection,#about-showroom,#storeHow,#cz-b2b-oem-section,#cz-oem-enquiry-wrap{scroll-margin-top:8px!important}
+#langBtn{font:600 12px/1.2 Arial,sans-serif;color:inherit;background:transparent;border:1px solid #d9cfc5;padding:6px 4px;min-height:32px;max-width:72px;cursor:pointer}
+#czNoticeBtn{font-size:16px;line-height:1;padding:8px;min-width:34px;min-height:34px}
+.header .brand small{letter-spacing:.12em;font-size:8px;white-space:normal}
+@media(max-width:650px){.header-inner{grid-template-columns:minmax(0,1fr) auto!important;column-gap:7px;padding-inline:12px!important}.header-inner>.actions{gap:7px!important;min-width:0}.header .brand{font-size:clamp(17px,4.7vw,21px)!important;min-width:0}.header .brand small{font-size:7px!important;letter-spacing:.075em!important}.header .nav a{font-size:10px!important;padding-inline:4px!important;letter-spacing:.075em!important}.header .member-header{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hero .hero-content{height:auto!important;min-height:0!important;overflow:visible!important;justify-content:flex-start!important}.hero .hero-content h1{overflow-wrap:anywhere!important;white-space:normal!important}}
+</style>
+<style>body.finder{background:#faf8f4!important;color:#322b23;--pine:#36483e;--rim:#e5ded3}
+.finder main>.hero,.finder #fashionCategories,.finder #collection .toolbar,.finder #collection .v9-tools,.finder #collection .section-heading>div,.finder #czSidebarCategories,.finder #czSidebarTitle,.finder #collection .section-heading,.finder .header .nav,.finder #collection.off,.finder #fs.off{display:none!important}
+.finder .header{position:relative!important;top:auto!important;background:white!important;box-shadow:none!important;height:auto!important;padding:0!important}
+.finder .header .header-inner{width:min(1420px,94%)!important;max-width:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;padding:18px 0!important;margin:auto!important;flex-wrap:wrap!important;height:auto!important}
+.finder .brand{font:26px Georgia!important;letter-spacing:3px!important;text-transform:uppercase}.finder .brand small{display:none!important}
+.finder main{padding-top:0!important;margin-top:0!important}
+#fTop{background:var(--pine);color:white;text-align:center;padding:8px;font:12px system-ui;letter-spacing:1px}
+#fq{display:flex;flex:1;max-width:580px;min-width:170px;border:1px solid #cfc6b9;border-radius:5px;overflow:hidden}
+#fq #search{width:100%!important;min-width:0;border:0!important;padding:11px 15px!important;background:#faf9f6;font:14px system-ui}
+#fq button,#fs button.go,#fx button.go{background:var(--pine);color:white;padding:10px 19px;white-space:nowrap}
+#fn,#fh,#fs,#fx,#fb,#fq,#ff{font:14px/1.6 system-ui,sans-serif;color:#322b23}
+#fn,#fh,#fs,#fx,#crossFinder,.finder #collection{width:min(1420px,94%)!important;max-width:none!important;margin:auto!important;padding:0!important}
+#fn{display:flex;overflow:auto;justify-content:space-between;gap:24px;background:white}#fn a{padding:14px 3px;white-space:nowrap;color:inherit;text-decoration:none;border-bottom:3px solid transparent}#fn i{color:#997143;font:italic 13px Georgia;margin-right:7px}#fn a.on{color:#884817;border-color:#b2773b;font-weight:bold}
+#fh{background:#ede5d9;position:relative;overflow:hidden;border-radius:8px;margin:22px auto!important;padding:26px 4%!important}#fh img{position:absolute;right:0;top:0;width:53%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 48%)}#fh div{position:relative;width:58%}#fh small{font:12px Georgia;letter-spacing:3px;color:#795128}#fh h1{font:500 32px/1.35 system-ui;margin:5px 0;letter-spacing:2px}
+#fx,#fs .frow,#fb label,#fb .frow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}#fx{padding-bottom:14px!important}#fx #resultCount{margin-right:auto;font:600 17px system-ui;color:var(--pine)}
+.finder :is(#fx,#fb,#ff,#fs,#fq,#crossFinder) button,.finder #ff{font:inherit;cursor:pointer;border:none}
+#fx select,#fx button,#fb button,#fs button,#crossFinder button,#ff{background:white;border:1px solid var(--rim)!important;padding:7px 11px;border-radius:5px;color:var(--pine)}
+#fb button.on,#fs button.on,#ff.on,#fx button:hover,#fb button:hover{background:var(--pine);color:white}
+.finder #collection .cz-catalog-layout,#fs{display:grid!important;grid-template-columns:235px minmax(0,1fr)!important;gap:26px!important;padding-bottom:48px!important}
+.finder #collection .cz-catalog-sidebar,#fs aside{position:static!important;display:block!important;align-self:start;background:white;border:1px solid var(--rim);padding:16px;border-radius:7px}
+#fb summary{cursor:pointer;font-weight:600}#fb details{border-top:1px solid var(--rim);margin-top:13px;padding-top:12px}#fb label{cursor:pointer;margin:8px 0;gap:6px;flex-wrap:nowrap}#fb em{margin-left:auto;color:#88725e;font-size:12px}#fb input{accent-color:var(--pine)}#fb input[type=number]{width:100%;padding:7px}#fb .flist{max-height:245px;overflow:auto}#fb .frow{justify-content:space-between}#fb button,#fs aside button{display:block;margin:4px 0;text-align:left}
+.finder #collection #grid,#fs .fgrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}
+.finder #collection #grid .product,#fs article{background:white!important;border:1px solid var(--rim)!important;border-radius:7px;overflow:hidden;width:auto!important;min-width:0}
+#fs article{padding:23px}#fs h3{margin:12px 0 25px}#fs h2{margin:0 0 16px;font:600 18px system-ui}
+.finder #collection #grid .photo{aspect-ratio:1!important;background:white!important}.finder #collection #grid .photo img{object-fit:contain!important}
+.finder #collection #grid .product-body{padding:15px!important}.finder #collection #grid .product h3{font:500 18px/1.45 system-ui!important}
+#fmobile{display:none}.fCustom{display:grid;gap:8px;padding:12px 0;font:14px system-ui}.fCustom select,.fCustom input{padding:8px;border:1px solid #ddd;width:100%;background:white;color:#342b22}
+@media(max-width:1000px){.finder #collection #grid,#fs .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){#fq{order:4;flex-basis:100%;max-width:none}.finder .header .header-inner{gap:10px!important}.finder .brand{font-size:19px!important}#fh h1{font-size:22px}#fh div{width:70%}#fh img{opacity:.64}#fmobile{display:block}.finder #collection .cz-catalog-layout,#fs{display:block!important}.finder #collection .cz-catalog-sidebar:not(.opened){display:none!important}#fs aside{margin-bottom:16px}#fs aside button{display:inline-block;margin-right:5px}.finder #collection #grid,#fs .fgrid{gap:8px!important}#fs article,.finder #collection #grid .product-body{padding:9px!important;overflow-wrap:anywhere}.finder #collection #grid .product h3{font-size:14px!important}#fx{gap:6px}#fx #sort{max-width:44%}#fs button.go{padding:8px;white-space:normal}}
+.finder main #fs.off{display:none!important}
+#fTop a{color:white;text-decoration:underline;margin-left:16px}
+.finder .header .header-inner>.actions{display:flex!important;align-items:center;flex-wrap:wrap;gap:9px!important}
+#fx #sort{display:block!important;position:static!important;width:auto!important}
+#fb button{width:auto!important}
+.finder #collection .cz-catalog-main{min-width:0}
+#fn{position:relative}
+#fs .fgrid,#fs .fgrid>*{min-width:0}
+.finder #collection .cz-catalog-main>.toolbar{display:none!important}
+@media(max-width:760px){.finder #collection .cz-catalog-layout>#grid.product-grid,.finder #collection .cz-catalog-layout #grid.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#fTop a{margin-left:9px}#fTop{font-size:11px}.finder #collection #grid button{white-space:normal!important;max-width:100%;height:auto;overflow-wrap:anywhere}.finder #collection #grid .sku{overflow-wrap:anywhere}}
+</style></head>
+
 <body>
+
 <header class="header">
+
   <div class="header-inner">
-    <a href="#" class="brand" aria-label="caratzon.com home">CARATZON.COM<small>ONLINE BOUTIQUE</small></a>
+
+    <a href="#" class="brand" aria-label="caratzon.com home">Caratzon.com<small>ONLINE BOUTIQUE</small></a>
+
     <nav class="nav"><a href="#collection" data-t="collection">Коллекция</a><a href="#about-showroom"><span data-about-lang="zh">关于我们</span><span data-about-lang="en">About Us</span><span data-about-lang="ru">О нас</span></a><a href="#storeHow" data-t="how">Как заказать</a></nav>
-    <div class="actions"><button id="langBtn" class="language" aria-label="Switch language: Russian English Simplified Chinese">RU / EN</button><button type="button" id="memberBtn" class="member-header" aria-label="Account">Войти</button><button type="button" id="czNoticeBtn" aria-label="Notification settings" title="Staff notification settings">🔔 通知</button><button id="cartBtn" class="bag" aria-label="Cart"><svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 8h16l-1.3 12H5.3L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span id="bagCount">0</span></button></div>
+
+    <div class="actions"><select id="langBtn" class="language" aria-label="Language"><option value="ru">RU</option><option value="en">EN</option><option value="zh">中文</option></select><button type="button" id="memberBtn" class="member-header" aria-label="Account">Войти</button><button type="button" id="czNoticeBtn" aria-label="Notification settings" title="Staff notification settings">🔔 通知</button><button id="cartBtn" class="bag" aria-label="Cart"><svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 8h16l-1.3 12H5.3L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span id="bagCount">0</span></button></div>
+
   </div>
+
 </header>
+
 <main>
+
   <section class="hero">
-    <div class="hero-content"><p class="eyebrow" data-t="eyebrow">ПРЕДСТАВЛЯЕМ CARATZON.COM</p><h1 data-t="hero">Украшения,<br><i>созданные вдохновлять.</i></h1><p data-t="subtitle">Откройте коллекцию CARATZON. Выберите украшения и оформите заказ онлайн.</p><div class="cz-b2b-hero-actions" aria-label="Wholesale and custom manufacturing">
+
+    <div class="hero-content"><p class="eyebrow" data-t="eyebrow">ПРЕДСТАВЛЯЕМ CARATZON.COM</p><h1 data-t="hero">Украшения,<br><i>созданные вдохновлять.</i></h1><p data-t="subtitle">Оптовые поставки украшений и OEM / ODM производство: актуальный ассортимент, стабильное качество и гибкие условия сотрудничества для брендов, магазинов и оптовых покупателей.</p><div class="cz-b2b-hero-actions" aria-label="Wholesale and custom manufacturing">
+
         <a class="cta cz-b2b-wholesale" href="#collection">批发产品 ↗</a>
+
         <a class="cz-b2b-oem-link" href="#cz-b2b-oem-section">OEM／ODM 定制 ↗</a>
-      </div></div>
+
+      </div>
+      <p id="cz-mix-wholesale-note" class="cz-mix-wholesale-note" aria-label="Wholesale ordering policy">自由混搭款式 · 满 30 件即享批发价</p></div>
+
     <div class="hero-gallery" id="heroGallery" aria-label="Featured jewelry products"><div class="hero-slide is-active" aria-hidden="false"><img src="hero_white/KGDZEG00001OT.webp" alt="Jewelry product SKU KGDZEG00001OT" fetchpriority=high></div><div class="hero-slide" aria-hidden="true"><img src="hero_white/XTXZEG00001G.webp" alt="Jewelry product SKU XTXZEG00001G" loading=lazy></div><div class="hero-slide" aria-hidden="true"><img src="hero_white/XTEHG00003PL.webp" alt="Jewelry product SKU XTEHG00003PL" loading=lazy></div><div class="hero-slide" aria-hidden="true"><img src="hero_white/XTXZES00002GN.webp" alt="Jewelry product SKU XTXZES00002GN" loading=lazy></div><div class="hero-slide" aria-hidden="true"><img src="hero_white/KGDZEG00002G.webp" alt="Jewelry product SKU KGDZEG00002G" loading=lazy></div><div class="hero-slide" aria-hidden="true"><img src="hero_white/XTEHC00001WE.webp" alt="Jewelry product SKU XTEHC00001WE" loading=lazy></div><div class="hero-slide" aria-hidden="true"><img src="hero_white/XTXLG00004RD.webp" alt="Jewelry product SKU XTXLG00004RD" loading=lazy></div><div class="hero-slide" aria-hidden="true"><img src="hero_white/XTXZEG00004G.webp" alt="Jewelry product SKU XTXZEG00004G" loading=lazy></div><div class="hero-slide" aria-hidden="true"><img src="hero_white/XTJZG00001G.webp" alt="Jewelry product SKU XTJZG00001G" loading=lazy></div><div class="hero-slide" aria-hidden="true"><img src="hero_white/XTJZW00005PN.webp" alt="Jewelry product SKU XTJZW00005PN" loading=lazy></div><div class="hero-slide-dots" aria-hidden="true"><span class="active"></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span></div><div class="campaign-carousel" id="campaignCarousel" aria-label="CARATZON fashion jewelry campaign" aria-roledescription="carousel">
+
   <div class="campaign-slide is-current" aria-hidden="false"><img src="caratzon-campaign-model.jpg" alt="CARATZON fashion model wearing floral jewelry" fetchpriority="high"></div>
+
+  <div class="campaign-slide" aria-hidden="true"><img src="b2b-brand-story-water-treatment.jpg" alt="Modern water treatment facility project" loading="lazy"></div>
+
+  <div class="campaign-slide" aria-hidden="true"><img src="b2b-brand-story-jewelry-workshop.png" alt="Jewelry workshop production scene" loading="lazy"></div>
+
   <div class="campaign-slide" aria-hidden="true"><img src="assets_xt_excel/XTXLC00001WE_model.webp" alt="Model wearing CARATZON necklace" loading="lazy"></div>
+
   <div class="campaign-slide" aria-hidden="true"><img src="assets_xt_excel/XTEDW00002PK_model.webp" alt="Model wearing CARATZON earrings" loading="lazy"></div>
+
   <div class="campaign-slide" aria-hidden="true"><img src="assets_xt_excel/XTSLG00001WE_model.webp" alt="Model wearing CARATZON bracelet" loading="lazy"></div>
+
   <div class="campaign-controls">
+
     <button type="button" id="campaignPrev" class="campaign-arrow" aria-label="Previous campaign photo">←</button>
+
     <div class="campaign-indicators" aria-label="Choose campaign photo">
+
       <button type="button" class="is-current" aria-label="Photo 1" aria-current="true"></button>
+
       <button type="button" aria-label="Photo 2"></button>
+
       <button type="button" aria-label="Photo 3"></button>
+
       <button type="button" aria-label="Photo 4"></button>
+
+      <button type="button" aria-label="Photo 5"></button>
+
+      <button type="button" aria-label="Photo 6"></button>
+
     </div>
+
     <button type="button" id="campaignNext" class="campaign-arrow" aria-label="Next campaign photo">→</button>
+
   </div>
+
 </div>
+
 </div>
-    
+
 <div class="hero-caption">caratzon.com / SHOWROOM 2026</div>
+
   </section>
 
   <!-- CARATZON B2B: Direct HTML section; OEM enquiry form V3 -->
+
   <section id="cz-b2b-oem-section" aria-labelledby="cz-b2b-oem-title">
+
     <div class="cz-b2b-inner">
+
       <p class="cz-b2b-kicker" id="cz-b2b-kicker">为品牌打造独特珠宝</p>
+
       <h2 id="cz-b2b-oem-title">把你的设计想法，变成真正的珠宝。</h2>
+
       <p id="cz-b2b-lead">无论你已有设计图，还是只有一个初步构想，都欢迎和我们聊聊。</p>
+
       <div class="cz-b2b-service-grid">
+
         <div id="cz-b2b-oem-item">OEM · 你提供设计，我们协助制作</div>
+
         <div id="cz-b2b-odm-item">ODM · 一起开发适合你品牌的款式</div>
+
       </div>
+
       <button class="cz-b2b-contact" id="cz-oem-open-form" type="button" aria-expanded="false" aria-controls="cz-oem-enquiry-wrap">告诉我们你的设计想法</button>
+
       <div id="cz-oem-enquiry-wrap" hidden>
+
         <div class="cz-oem-form-head"><h3 id="cz-oem-form-title">聊聊你的珠宝订制计划</h3><p id="cz-oem-form-intro">告诉我们你的想法，也可以附上参考图片，我们会用 Email 跟你讨论下一步。</p></div>
+
         <form id="cz-oem-enquiry-form" action="https://formsubmit.co/anson.fu101@gmail.com" method="POST" enctype="multipart/form-data" accept-charset="UTF-8">
+
           <input type="hidden" name="_subject" value="CARATZON.COM · OEM/ODM Custom Jewelry Enquiry">
+
           <input type="hidden" name="_template" value="table">
+
           <input type="hidden" name="_captcha" value="true">
+
           <input type="hidden" name="source" value="CARATZON.COM OEM / ODM form">
+
           <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="cz-oem-honey" aria-hidden="true">
+
           <div class="cz-oem-form-grid">
+
             <label><span data-cz-oem="company">公司／品牌名稱</span><input type="text" name="company" autocomplete="organization" maxlength="120"></label>
+
             <label><span data-cz-oem="person">聯絡人 *</span><input type="text" name="name" required autocomplete="name" maxlength="100"></label>
+
             <label><span data-cz-oem="email">Email *</span><input type="email" name="email" required autocomplete="email" maxlength="180"></label>
+
             <label><span data-cz-oem="contact">WhatsApp／WeChat／電話</span><input type="text" name="contact" maxlength="180"></label>
+
             <label><span data-cz-oem="service">訂製類型 *</span><select name="service" required><option value="OEM">OEM</option><option value="ODM">ODM</option><option value="Not sure">OEM / ODM</option></select></label>
+
             <label><span data-cz-oem="quantity">預計數量</span><input type="number" min="1" max="1000000" name="quantity" placeholder="100"></label>
+
           </div>
+
           <label class="cz-oem-block"><span data-cz-oem="message">設計要求及材質、電鍍、交期 *</span><textarea name="message" required rows="5" maxlength="3000" placeholder="例如：耳環、銅材質、電鍍銀、300 件"></textarea></label>
+
           <fieldset class="cz-oem-attachments"><legend data-cz-oem="attachments">上傳設計圖（JPG / PNG，最多 3 張；合共 10MB）</legend>
+
             <div class="cz-oem-form-grid">
+
               <label><span data-cz-oem="file1">設計圖 1</span><input name="attachment" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png"></label>
+
               <label><span data-cz-oem="file2">設計圖 2</span><input name="attachment2" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png"></label>
+
               <label><span data-cz-oem="file3">設計圖 3</span><input name="attachment3" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png"></label>
+
             </div>
+
           </fieldset>
+
           <p id="cz-oem-file-status" class="cz-oem-file-status" role="status"></p>
+
           <label class="cz-oem-consent"><input type="checkbox" required><span data-cz-oem="consent">我同意將聯絡資料及設計檔案提供予 CARATZON.COM 作本次報價及跟進。</span></label>
+
           <button class="cz-b2b-contact cz-oem-submit" type="submit" id="cz-oem-send"><span data-cz-oem="send">送出我的订制需求 ↗</span></button>
+
           <p class="cz-oem-fineprint" data-cz-oem="note">提交後可能進入 FormSubmit 驗證／成功頁面。請勿上傳機密設計，除非你同意第三方 Email 表單服務處理檔案。</p>
+
         </form>
+
       </div>
+
       <p class="cz-b2b-note" id="cz-b2b-note">你可以先分享想法。打样费用、起订数量和交期，我们会了解需求后再确认。</p>
+
     </div>
+
   </section>
 
   <!-- Fashion A V4: clickable editorial category cards -->
+
   <section class="fashion-categories" id="fashionCategories" aria-labelledby="fashionCategoriesTitle">
+
     <div class="fashion-categories-head">
+
       <div><p class="fashion-categories-kicker" data-cat-kicker>КОЛЛЕКЦИЯ</p><h2 id="fashionCategoriesTitle" data-cat-title>Популярные категории</h2></div>
+
       <a href="#collection" class="fashion-categories-all" data-cat-all>Смотреть все изделия &rarr;</a>
+
     </div>
+
     <div class="fashion-category-grid">
+
       <a href="#collection" class="fashion-category" data-category-type="earrings"><img src="assets_xt_excel/XTEDW00002PK_model.webp" alt="Fashion editorial earrings" loading="lazy"/><span class="fashion-category-label"><strong data-cat-name="earrings">Серьги</strong><small data-cat-view>СМОТРЕТЬ →</small></span></a>
+
       <a href="#collection" class="fashion-category" data-category-type="necklaces"><img src="assets_xt_excel/XTXLC00001WE_model.webp" alt="Fashion editorial necklace" loading="lazy"/><span class="fashion-category-label"><strong data-cat-name="necklaces">Колье</strong><small data-cat-view>СМОТРЕТЬ →</small></span></a>
+
       <a href="#collection" class="fashion-category" data-category-type="rings"><img src="assets_xt_excel/XTJZG00001G_model.webp" alt="Fashion editorial ring" loading="lazy"/><span class="fashion-category-label"><strong data-cat-name="rings">Кольца</strong><small data-cat-view>СМОТРЕТЬ →</small></span></a>
+
       <a href="#collection" class="fashion-category" data-category-type="bracelets"><img src="assets_xt_excel/XTSLG00001WE_model.webp" alt="Fashion editorial bracelet" loading="lazy"/><span class="fashion-category-label"><strong data-cat-name="bracelets">Браслеты</strong><small data-cat-view>СМОТРЕТЬ →</small></span></a>
+
     </div>
+
   </section>
-  <section id="how" class="intro"><div><p class="eyebrow" data-t="easy">ПРОСТО И УДОБНО</p><h2 data-t="discover">Ваш заказ.<br>Наше внимание.</h2></div><p data-t="intro">Выберите украшения, укажите количество и оформите заказ онлайн. Оплата будет доступна после подключения платёжного сервиса. Оптовая цена — от 30 штук одного SKU.</p></section>
-<section id="storeHow" tabindex="-1" class="store-how" aria-labelledby="storeHowTitle">
- <div class="store-how-top"><div><p class="store-how-kicker" id="storeHowKicker">ВАШ ПУТЬ К ПОКУПКЕ</p><h2 id="storeHowTitle">Покупать просто.</h2></div><p id="storeHowLead">От выбора любимых украшений до оформления заказа — всего несколько шагов.</p></div>
- <div class="store-how-steps" id="storeHowSteps">
-  <article><span>01</span><h3>Выберите украшения</h3><p>Найдите любимые изделия в коллекции.</p></article>
-  <article><span>02</span><h3>Добавьте в корзину</h3><p>Укажите количество и проверьте стоимость.</p></article>
-  <article><span>03</span><h3>Оформите заказ</h3><p>Укажите контактные данные и адрес доставки.</p></article>
-  <article><span>04</span><h3>Подтверждение</h3><p>Мы уточним наличие, доставку и способ оплаты.</p></article>
- </div>
- <div class="store-how-bottom"><p id="storeHowNote">Оптовая цена действует от 30 штук одного SKU. Онлайн-оплата пока не подключена: заказ отправляется без списания средств. Доставка и итоговая сумма подтверждаются до оплаты.</p><a href="#collection" class="store-how-link" id="storeHowLink">Выбрать украшения <span aria-hidden="true">↗</span></a></div>
-</section>
-  <section id="v23How" class="v23-how" aria-labelledby="v23HowTitle">
-  <div class="v23-how-head"><p class="eyebrow" id="v23HowKicker">ПРОСТО И УДОБНО</p><h2 id="v23HowTitle">Как заказать</h2><p id="v23HowIntro"></p></div>
-  <ol class="v23-order-list" id="v23OrderSteps"></ol>
-  <p class="v23-order-note" id="v23OrderNote"></p>
-</section>
-  <section id="collection" class="catalog"><div class="section-heading"><div><p class="eyebrow" data-t="catalogKicker">ИЗБРАННАЯ КОЛЛЕКЦИЯ</p><h2 data-t="shop">Каталог изделий</h2></div><span id="resultCount" class="muted"></span></div><div class="toolbar"><label class="searchbox"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="search" data-placeholder="search" placeholder="Поиск по названию или SKU"/></label><select id="category" aria-label="Category"></select><select id="sort" aria-label="Sort"><option value="default" data-t="featured">По умолчанию</option><option value="priceAsc" data-t="priceLow">Цена: по возрастанию</option><option value="priceDesc" data-t="priceHigh">Цена: по убыванию</option></select></div><section class="v9-tools" aria-label="Advanced filters"><div class="v9-tools-row"><label><span data-v9="material">Material</span><select id="v9Material"><option value="">All</option></select></label><label><span data-v9="color">Color</span><select id="v9Color"><option value="">All</option></select></label><label><span data-v9="priceMax">Maximum price (RUB)</span><input id="v9Max" type="number" min="0" step="1" placeholder="₽"></label><label class="v9-check"><input id="v9Photos" type="checkbox"><span data-v9="photoOnly">With photos</span></label><label class="v9-check"><input id="v9Favorites" type="checkbox"><span data-v9="favoritesOnly">Favorites only ♡</span></label><button type="button" id="v9Reset" data-v9="reset">Clear filters</button></div></section><div id="grid" class="product-grid"></div><div class="center"><button id="more" class="more" data-t="more">Показать ещё</button></div></section>
+
   <section id="about-showroom" aria-labelledby="showroom-about-title">
+
     <div class="showroom-about-inner">
+
       <div class="showroom-about-intro">
+
         <p class="eyebrow"><span data-about-lang="zh">关于我们</span><span data-about-lang="en">About Us</span><span data-about-lang="ru">О нас</span></p>
+
         <h2 id="showroom-about-title">Caratzon Showroom</h2>
-        <p data-about-lang="zh">Caratzon Showroom 是 Caratzon.com 的线上首饰展厅。无论你是在挑选日常佩戴的首饰、为特别的日子准备礼物，还是为店铺挑选款式，都可以从这里开始浏览。</p><p data-about-lang="en">Caratzon Showroom is the online jewelry showroom of Caratzon.com. It’s a place to explore our collections, whether you’re looking for a piece to wear every day, choosing a gift, or selecting jewelry for your store.</p><p data-about-lang="ru">Caratzon Showroom — онлайн-шоурум украшений Caratzon.com. Здесь можно подобрать украшение на каждый день, найти подарок к особому случаю или выбрать модели для ассортимента вашего магазина.</p>
+
+        <p data-about-lang="zh"><span class="cz-brand-wordmark">Caratzon Showroom</span> 是 <span class="cz-brand-wordmark">Caratzon.com</span> 的线上首饰展厅。无论你是在挑选日常佩戴的首饰、为特别的日子准备礼物，还是为店铺挑选款式，都可以从这里开始浏览。</p><p data-about-lang="en"><span class="cz-brand-wordmark">Caratzon Showroom</span> is the online jewelry showroom of <span class="cz-brand-wordmark">Caratzon.com</span>. It’s a place to explore our collections, whether you’re looking for a piece to wear every day, choosing a gift, or selecting jewelry for your store.</p><p data-about-lang="ru"><span class="cz-brand-wordmark">Caratzon Showroom</span> — онлайн-шоурум украшений <span class="cz-brand-wordmark">Caratzon.com</span>. Здесь можно подобрать украшение на каждый день, найти подарок к особому случаю или выбрать модели для ассортимента вашего магазина.</p>
+
       </div>
+
       <div class="showroom-about-grid">
+
         <article class="showroom-about-card">
+
           <h3><span data-about-lang="zh">探索首饰系列</span><span data-about-lang="en">Explore the collections</span><span data-about-lang="ru">Познакомьтесь с коллекциями</span></h3>
+
           <p data-about-lang="zh">你可以按类别浏览耳环、项链、戒指和手链，在商品页面查看图片、产品编号（SKU）、价格及已列出的规格。如果想了解尺寸、材质、佩戴细节或供货情况，可以直接在商品页面提交咨询。附上产品编号和所需数量，方便我们跟进。</p><p data-about-lang="en">Browse earrings, necklaces, rings, and bracelets. Product pages bring together photos, the product code (SKU), pricing, and available specifications. If you’d like to know more about a piece’s size, materials, fit, or availability, send us an enquiry from its product page. Include the SKU and the quantity you need so we can follow up.</p><p data-about-lang="ru">В шоуруме представлены серьги, колье, кольца и браслеты. На странице изделия можно посмотреть фотографии, артикул (SKU), цену и доступные характеристики. Если нужно уточнить размеры, материалы, особенности посадки или наличие, отправьте запрос со страницы изделия. Укажите артикул и нужное количество, чтобы мы могли точнее ответить на ваш вопрос.</p>
+
         </article>
+
         <article class="showroom-about-card">
+
           <h3><span data-about-lang="zh">零售、批发与订购</span><span data-about-lang="en">Retail, wholesale, and ordering</span><span data-about-lang="ru">Розничные и оптовые заказы</span></h3>
-          <p data-about-lang="zh">选定款式后，你可以将商品加入购物袋并提交订单，也可以先联系我们。批发价格按同一 SKU 的订购数量计算。收到订单后，我们会与你确认库存、配送安排、最终金额和付款方式。浏览时有疑问，也可以通过在线客服联系我们。</p><p data-about-lang="en">Once you’ve chosen your pieces, add them to your bag and submit an order. You can also contact us first if you have questions. Wholesale pricing is based on the quantity ordered per SKU. After receiving your order, we’ll confirm availability, shipping arrangements, the final total, and payment options. You can also reach us through Live Chat while you browse.</p><p data-about-lang="ru">Добавьте выбранные изделия в корзину и отправьте заказ. Если хотите сначала уточнить детали, напишите нам. Оптовая цена зависит от количества изделий с одним артикулом. Получив заказ, мы подтвердим наличие, условия доставки, итоговую сумму и способы оплаты. Задать вопрос также можно в онлайн-чате.</p>
+
+          <p data-about-lang="zh">选定款式后，你可以将商品加入购物袋并提交订单，也可以先联系我们。不同款式可自由混搭，订单合计满 30 件即可享受批发价格。收到订单后，我们会与你确认库存、配送安排、最终金额和付款方式。浏览时有疑问，也可以通过在线客服联系我们。</p><p data-about-lang="en">Once you’ve chosen your pieces, add them to your bag and submit an order. You can also contact us first if you have questions. Mix and match styles freely; wholesale prices apply when your combined order reaches 30 pieces. After receiving your order, we’ll confirm availability, shipping arrangements, the final total, and payment options. You can also reach us through Live Chat while you browse.</p><p data-about-lang="ru">Добавьте выбранные изделия в корзину и отправьте заказ. Если хотите сначала уточнить детали, напишите нам. Можно комбинировать разные модели: оптовые цены действуют при суммарном заказе от 30 изделий. Получив заказ, мы подтвердим наличие, условия доставки, итоговую сумму и способы оплаты. Задать вопрос также можно в онлайн-чате.</p>
+
         </article>
+
         <article class="showroom-about-card">
+
           <h3><span data-about-lang="zh">了解 Caratzon.com</span><span data-about-lang="en">More about Caratzon.com</span><span data-about-lang="ru">Подробнее о Caratzon.com</span></h3>
+
           <p data-about-lang="zh">如果你正在为品牌物色新系列，或希望了解设计授权和生产合作，可以前往 Caratzon.com 主站查看珠宝采购、设计授权及生产服务。</p><p data-about-lang="en">If you’re sourcing a collection for your brand, interested in licensing a design, or looking to bring a design into production, the main Caratzon.com website explains the services available.</p><p data-about-lang="ru">Если вы подбираете коллекцию для своего бренда, хотите получить лицензию на дизайн или запустить изделие в производство, подробнее об этих услугах можно узнать на основном сайте Caratzon.com.</p>
+
         </article>
+
       </div>
+
       <div class="showroom-about-links">
+
         <a href="#collection"><span data-about-lang="zh">浏览系列</span><span data-about-lang="en">Explore the Collection</span><span data-about-lang="ru">Смотреть коллекцию</span></a>
+
         <a href="#storeHow"><span data-about-lang="zh">如何订购</span><span data-about-lang="en">How to Order</span><span data-about-lang="ru">Как заказать</span></a>
+
         <a href="https://caratzon.com/"><span data-about-lang="zh">前往 Caratzon.com 主站</span><span data-about-lang="en">Visit Caratzon.com</span><span data-about-lang="ru">Перейти на Caratzon.com</span></a>
+
       </div>
+
     </div>
+
   </section>
+
+  <section id="how" class="intro"><div><p class="eyebrow" data-t="easy">ПРОСТО И УДОБНО</p><h2 data-t="discover">Ваш заказ.<br>Наше внимание.</h2></div><p data-t="intro">Выберите украшения, укажите количество и оформите заказ онлайн. Оплата будет доступна после подключения платёжного сервиса. Оптовые цены действуют при суммарном заказе от 30 изделий разных моделей.</p></section>
+
+<section id="storeHow" tabindex="-1" class="store-how" aria-labelledby="storeHowTitle">
+
+ <div class="store-how-top"><div><p class="store-how-kicker" id="storeHowKicker">ВАШ ПУТЬ К ПОКУПКЕ</p><h2 id="storeHowTitle">Покупать просто.</h2></div><p id="storeHowLead">От выбора любимых украшений до оформления заказа — всего несколько шагов.</p></div>
+
+ <div class="store-how-steps" id="storeHowSteps">
+
+  <article><span>01</span><h3>Выберите украшения</h3><p>Найдите любимые изделия в коллекции.</p></article>
+
+  <article><span>02</span><h3>Добавьте в корзину</h3><p>Укажите количество и проверьте стоимость.</p></article>
+
+  <article><span>03</span><h3>Оформите заказ</h3><p>Укажите контактные данные и адрес доставки.</p></article>
+
+  <article><span>04</span><h3>Подтверждение</h3><p>Мы уточним наличие, доставку и способ оплаты.</p></article>
+
+ </div>
+
+ <div class="store-how-bottom"><p id="storeHowNote">Оптовые цены действуют при суммарном заказе от 30 изделий разных моделей. Онлайн-оплата пока не подключена: заказ отправляется без списания средств. Доставка и итоговая сумма подтверждаются до оплаты.</p><a href="#collection" class="store-how-link" id="storeHowLink">Выбрать украшения <span aria-hidden="true">↗</span></a></div>
+
+</section>
+
+  <section id="v23How" class="v23-how" aria-labelledby="v23HowTitle">
+
+  <div class="v23-how-head"><p class="eyebrow" id="v23HowKicker">ПРОСТО И УДОБНО</p><h2 id="v23HowTitle">Как заказать</h2><p id="v23HowIntro"></p></div>
+
+  <ol class="v23-order-list" id="v23OrderSteps"></ol>
+
+  <p class="v23-order-note" id="v23OrderNote"></p>
+
+</section>
+
+  <section id="collection" class="catalog"><div class="section-heading"><div><p class="eyebrow" data-t="catalogKicker">ИЗБРАННАЯ КОЛЛЕКЦИЯ</p><h2 data-t="shop">Каталог изделий</h2></div><span id="resultCount" class="muted"></span></div><div class="cz-catalog-layout"><aside class="cz-catalog-sidebar" aria-label="Product categories"><h3 id="czSidebarTitle">产品分类</h3><nav id="czSidebarCategories" aria-label="Product category filters"></nav></aside><div class="cz-catalog-main"><div class="toolbar"><label class="searchbox"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="search" data-placeholder="search" placeholder="Поиск по названию или SKU"/></label><select id="category" aria-label="Category"></select><select id="sort" aria-label="Sort"><option value="default" data-t="featured">По умолчанию</option><option value="priceAsc" data-t="priceLow">Цена: по возрастанию</option><option value="priceDesc" data-t="priceHigh">Цена: по убыванию</option></select></div><section class="v9-tools" aria-label="Advanced filters"><div class="v9-tools-row"><label><span data-v9="material">Material</span><select id="v9Material"><option value="">All</option></select></label><label><span data-v9="color">Color</span><select id="v9Color"><option value="">All</option></select></label><label><span data-v9="priceMax">Maximum price (RUB)</span><input id="v9Max" type="number" min="0" step="1" placeholder="₽"></label><label class="v9-check"><input id="v9Photos" type="checkbox"><span data-v9="photoOnly">With photos</span></label><label class="v9-check"><input id="v9Favorites" type="checkbox"><span data-v9="favoritesOnly">Favorites only ♡</span></label><button type="button" id="v9Reset" data-v9="reset">Clear filters</button></div></section><div id="grid" class="product-grid"></div><div class="center"><button id="more" class="more" data-t="more">Показать ещё</button></div></div></div></section>
+
+
 </main>
-<footer><div class="footerbrand">CARATZON.COM</div><p data-t="footer">Интернет-магазин украшений · RU / EN / 中文</p><small data-t="disclaimer">Цены в RUB ориентировочные. Заказ оформляется без списания средств. Оплата ожидает подключения.</small><p id="rateStatus" class="rate"></p></footer>
+
+<footer><div class="footerbrand">Caratzon.com</div><p data-t="footer">Интернет-магазин украшений · RU / EN / 中文</p><small data-t="disclaimer">Цены в RUB ориентировочные. Заказ оформляется без списания средств. Оплата ожидает подключения.</small><p id="rateStatus" class="rate"></p></footer>
+
 <div class="overlay" id="overlay"></div>
+
 <aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-label="Shopping cart"><div class="drawer-head"><div><p class="eyebrow" data-t="yourSelection">ВАШ ВЫБОР</p><h2 data-t="yourCart">Корзина</h2></div><button class="close" id="closeCart" aria-label="Close">✕</button></div><div id="cartItems" class="cart-items"></div><div class="drawer-bottom"><div id="cartTotal" class="cart-total"></div><div class="v9-actions"><button type="button" id="v9PDF">↓ PDF</button><button type="button" id="v9ClearBag">Clear bag</button></div><div class="divider"></div><form id="checkout" name="caratzon-orders" method="POST"><input type="hidden" name="order_details" id="orderDetails"/><input type="hidden" name="order_total_rub" id="orderTotalRub"/><input type="hidden" name="exchange_rate" id="exchangeRate"/><label data-t="nameLabel">Ваше имя *</label><input name="customer_name" id="customerName" required maxlength="100" autocomplete="name"/><label data-t="contactLabel">Телефон / Telegram / Email *</label><input name="contact" id="contact" required maxlength="180"/><label data-t="notesLabel">Комментарий (необязательно)</label><textarea name="notes" id="notes" rows="2" maxlength="800"></textarea><div class="store-shipping">
+
   <h3 data-store="shipping">Доставка и контактные данные</h3>
+
   <label for="storeCountry" data-store="country">Страна доставки *</label><select id="storeCountry" name="shipping_country" required><option value="Russia">Россия / Russia</option><option value="Other">Другая страна / Other</option></select>
+
   <label for="storeCity" data-store="city">Город *</label><input id="storeCity" name="shipping_city" required maxlength="100" autocomplete="address-level2">
+
   <label for="storeRegion" data-store="region">Регион / область</label><input id="storeRegion" name="shipping_region" maxlength="120" autocomplete="address-level1">
+
   <label for="storeAddress" data-store="address">Адрес доставки *</label><textarea id="storeAddress" name="shipping_address" rows="2" required maxlength="300" autocomplete="street-address"></textarea>
+
   <label for="storePostal" data-store="postal">Почтовый индекс *</label><input id="storePostal" name="shipping_postal" required maxlength="20" autocomplete="postal-code">
+
   <div class="store-note" data-store="shippingNote">Стоимость и сроки доставки подтвердит менеджер перед оплатой.</div>
+
   <h3 data-store="paymentTitle">Способ оплаты</h3>
+
   <div class="store-payment"><span class="store-status-dot"></span><span data-store="paymentPending">Онлайн-оплата временно недоступна — заказ без списания средств</span></div>
+
   <div class="store-total-note" data-store="totalNote">Итог в корзине не включает доставку. Окончательная сумма будет подтверждена до оплаты.</div>
+
   <label class="store-accept"><input type="checkbox" id="storeAgreement" required> <span data-store="consent">Я понимаю, что оформление заказа не является оплатой; менеджер подтвердит наличие, доставку и способ оплаты.</span></label>
+
 </div><button type="submit" class="checkout-btn" id="submitBtn" data-t="submitOrder">Отправить заявку ↗</button><p id="submitMsg" class="submit-msg"></p><p class="tiny" data-t="noPayment">Без онлайн-оплаты. Менеджер свяжется с вами.</p></form></div></aside>
+
 <div id="hoverZoom" class="hover-zoom" hidden><div class="hover-zoom-head">caratzon.com · zoom</div><div id="hoverZoomInner" class="hover-zoom-inner"></div></div>
+
 <div id="zoomViewer" class="zoom-viewer" role="dialog" aria-modal="true" aria-label="Product image preview" hidden><button id="zoomClose" class="zoom-close" aria-label="Close photo">×</button><img id="zoomImage" src="" alt=""><p id="zoomName"></p></div>
-<div id="v9Detail" class="v9-modal" role="dialog" aria-modal="true" aria-label="Product details" hidden><div class="v9-card"><button id="v9Close" class="v9-close" aria-label="Close">×</button><div id="v9DetailBody"></div></div></div><div id="toast" class="toast" role="status"></div><script src="v23.js" defer></script><script src="config.js" defer></script><script src="app.js?v=card-images-2" defer></script><script src="v9.js?v=11zh" defer></script><script src="store-v5.js?v=1" defer></script><script src="fashion-a-v4.js" defer></script><script src="how-to-order-v7.js?v=1" defer></script><script src="checkout-luxury-v8.js?v=1" defer></script>
-<script src="hero-carousel-v11.js?v=2" defer></script><script src="store-language-v12.js?v=1" defer></script><div id="memberOverlay" class="member-overlay" hidden role="dialog" aria-modal="true" aria-label="Member account">
+
+<div id="v9Detail" class="v9-modal" role="dialog" aria-modal="true" aria-label="Product details" hidden><div class="v9-card"><button id="v9Close" class="v9-close" aria-label="Close">×</button><div id="v9DetailBody"></div></div></div><div id="toast" class="toast" role="status"></div><script src="v23.js?v=lang-20261209-v1" defer></script><script src="config.js" defer></script><script src="app.js?v=lang-20261209-v1" defer></script><script src="finder-v2.js?v=2" defer></script><script src="store-v5.js?v=lang-20261209-v1" defer></script><script src="fashion-a-v4.js" defer></script><script src="how-to-order-v7.js?v=lang-20261209-v1" defer></script><script src="checkout-luxury-v8.js?v=1" defer></script>
+
+<script src="hero-carousel-v11.js?v=2" defer></script><div id="memberOverlay" class="member-overlay" hidden role="dialog" aria-modal="true" aria-label="Member account">
+
  <div class="member-panel"><button id="memberClose" class="member-close" type="button" aria-label="Close">×</button>
+
  <div class="member-kicker">CARATZON / MEMBER ACCOUNT</div><h2 id="memberTitle">Войти</h2><p id="memberLead"></p>
+
  <form id="memberForm"><label for="memberEmail">Email</label><input id="memberEmail" type="email" autocomplete="email" required maxlength="254"/>
+
  <label id="memberPasswordLabel" for="memberPassword">Password</label><input id="memberPassword" type="password" autocomplete="current-password" minlength="8" required/>
+
  <button class="member-primary" type="submit" id="memberSubmit">Sign in</button></form>
+
  <p id="memberMessage" class="member-message" role="status"></p>
+
  <div class="member-inline"><button type="button" id="memberSwitch">Create account</button><button type="button" id="memberReset">Forgot password?</button><button type="button" id="memberLogout" hidden>Sign out</button></div>
+
  </div></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+
 <script src="auth-config.js?v=1" defer></script>
-<script src="product-enquiries.js?v=20261110-contact-v6" defer></script>
-<script src="member-v13.js?v=2" defer></script><script>
+
+<script src="product-enquiries.js?v=lang-20261209-v1" defer></script>
+
+<script src="member-v13.js?v=lang-20261209-v1" defer></script><script>
+
   document.querySelector('.nav a[href="#storeHow"]').addEventListener('click', event => {
+
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
     const guide = document.getElementById('storeHow');
+
     event.preventDefault();
+
     if (location.hash !== '#storeHow') history.pushState(null, '', '#storeHow');
+
     guide.focus({preventScroll: true});
+
     guide.scrollIntoView({block: 'start', behavior: 'auto'});
+
   });
+
 </script>
 
 <div id="czNoticePanel" hidden role="dialog" aria-label="Notification settings">
+
  <h3>🔔 Staff 通知設定</h3>
+
  <p>呢個按鈕可以開啟瀏覽器通知及測試提示聲。Staff 登入後會檢查新客人訊息。請先按「開啟通知及聲音」，並保持網站分頁開啟。</p>
+
  <button type="button" id="czEnableNotice">開啟通知及聲音</button>
+
  <button type="button" id="czTestNotice">測試通知</button>
+
  <button type="button" id="czCloseNotice">關閉</button>
+
  <p id="czNoticeStatus" role="status"></p>
+
 </div>
+
 <script id="cz-notification-script">
+
 (()=>{
+
  'use strict';
+
  const btn=document.getElementById('czNoticeBtn'),panel=document.getElementById('czNoticePanel'),status=document.getElementById('czNoticeStatus');
+
  let audioEnabled=false;
- const state=()=>{const support=('Notification' in window);status.textContent='瀏覽器通知：'+(support?({granted:'已允許',denied:'已封鎖',default:'未允許'}[Notification.permission]||Notification.permission):'不支援')+'｜Live Chat 訊息接駁：已加入 Staff 監察（需 Supabase 權限）';};
+ const translations={"ru": ["🔔", "Уведомления", "Уведомления для сотрудников", "Включите уведомления браузера и проверьте звук. После входа сотрудники получают уведомления о новых сообщениях. Оставьте вкладку открытой.", "Включить уведомления и звук", "Проверить уведомления", "Закрыть", "Уведомления браузера", "Разрешены", "Заблокированы", "Не разрешены", "Не поддерживаются", "Мониторинг чата требует прав доступа Supabase.", "Проверка уведомлений", "Проверка выполнена (это не сообщение клиента).", "Новое сообщение клиента", "Получено новое сообщение", "Ошибка уведомления"], "en": ["🔔", "Notifications", "Staff notifications", "Enable browser notifications and test the sound. Staff can receive new-message alerts after signing in. Keep this tab open.", "Enable notifications and sound", "Test notifications", "Close", "Browser notifications", "Allowed", "Blocked", "Not allowed", "Not supported", "Chat monitoring requires Supabase permissions.", "Notification test", "Test successful (not a customer message).", "New customer message", "A customer sent a message", "Notification error"], "zh": ["🔔", "通知", "员工通知设置", "开启浏览器通知并测试提示音。员工登录后可接收新消息通知，请保持此网页开启。", "开启通知及声音", "测试通知", "关闭", "浏览器通知", "已允许", "已屏蔽", "未允许", "不支持", "聊天消息监控需要 Supabase 权限。", "测试通知", "测试成功（非客户消息）。", "新客户消息", "客户发来新消息", "通知失败"]};
+ const words=()=>translations[document.documentElement.lang]||translations.en;
+ const state=()=>{const w=words();const support=('Notification' in window);status.textContent=w[7]+': '+(support?({granted:w[8],denied:w[9],default:w[10]}[Notification.permission]||Notification.permission):w[11])+' · '+w[12];};
+ function localize(){const w=words();btn.textContent=w[0];btn.title=w[1];btn.setAttribute('aria-label',w[1]);panel.setAttribute('aria-label',w[2]);panel.querySelector('h3').textContent=w[2];panel.querySelector('p').textContent=w[3];['czEnableNotice','czTestNotice','czCloseNotice'].forEach((id,i)=>document.getElementById(id).textContent=w[4+i]);state();}
+ new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});localize();
+
  const tone=()=>{if(!audioEnabled)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.08,c.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.22);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.24);o.onended=()=>c.close()}catch(e){console.warn('Sound unavailable',e)}};
- const send=(title,message)=>{tone();if('Notification'in window&&Notification.permission==='granted'){try{const n=new Notification(title,{body:message,tag:'cz-test'});n.onclick=()=>{window.focus();n.close()}}catch(e){status.textContent='系統通知失敗：'+e.message}}};
+
+ const send=(title,message)=>{tone();if('Notification'in window&&Notification.permission==='granted'){try{const n=new Notification(title,{body:message,tag:'cz-test'});n.onclick=()=>{window.focus();n.close()}}catch(e){status.textContent=words()[17]+': '+e.message}}};
+
  btn.addEventListener('click',()=>{panel.hidden=!panel.hidden;state()});
+
  document.getElementById('czCloseNotice').addEventListener('click',()=>panel.hidden=true);
+
  document.getElementById('czEnableNotice').addEventListener('click',async()=>{audioEnabled=true;if('Notification'in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){status.textContent=e.message}}state()});
- document.getElementById('czTestNotice').addEventListener('click',()=>{audioEnabled=true;send('CARATZON.COM · 測試通知','通知測試成功（這不是客人訊息）');state()});
+
+ document.getElementById('czTestNotice').addEventListener('click',()=>{audioEnabled=true;send('CARATZON.COM · '+words()[13],words()[14]);state()});
+
  // Existing chat code may call this AFTER validating staff identity and a real new customer message.
+
  // Do not invoke for public visitors, historical messages, or staff messages.
- window.caratzonStaffNotify=(message)=>send('CARATZON.COM · 新客人訊息',String(message||'有客人發來新訊息').slice(0,120));
+
+ window.caratzonStaffNotify=(message)=>send('CARATZON.COM · '+words()[15],String(message||words()[16]).slice(0,120));
+
  state();
+
 })();
+
 </script>
 
 <script id="cz-notify-diagnostic-v3">
+
 (() => {
+
   'use strict';
+
   const setup = () => {
+
     const dlg = document.getElementById('cz-enquiry-dialog');
+
     if (!dlg) return;
+
     const update = () => {
+
       if (!dlg.open || !dlg.classList.contains('cz-enquiry-manager')) return;
+
       const content = dlg.querySelector('header + div');
+
       if (!content || content.querySelector('#cz-v3-diagnostic')) return;
+
       const p = document.createElement('p');
+
       p.id = 'cz-v3-diagnostic';
+
       p.style.cssText='padding:9px 12px;margin:8px 0;background:#f3f6f2;border:1px solid #d8e4d4;color:#32513b;font-size:13px';
-      p.textContent='🔔 通知 V3：介面已載入，正在確認 Staff 訊息監察…';
+
+      p.textContent=({zh:'🔔 通知：正在检查员工消息监控…',en:'🔔 Notifications: checking staff message monitor…',ru:'🔔 Уведомления: проверка мониторинга сообщений…'}[document.documentElement.lang]);
+
       content.insertBefore(p,content.firstChild);
+
       window.dispatchEvent(new Event('cz:notification-diagnostic-visible'));
+
     };
+
     const observer = new MutationObserver(update);
+
     observer.observe(dlg,{attributes:true,attributeFilter:['class','open'],childList:true,subtree:true});
+
     update();
+
   };
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(setup,150));
+
   else setTimeout(setup,150);
+
   window.addEventListener('cz:staff-monitor', e => {
+
     const p=document.getElementById('cz-v3-diagnostic');
+
     if(p) p.textContent=e.detail;
+
   });
+
 })();
+
 </script>
+
 <script id="cz-b2b-inline-i18n">
+
 (() => {
+
  'use strict';
+
  const dictionary={
+
   zh:['选购批发首饰 ↗','为品牌订制珠宝 ↗','为品牌打造独特珠宝','把你的设计想法，变成真正的珠宝。','无论你已有设计图，还是只有一个初步构想，都欢迎和我们聊聊。我们可以一起讨论材质、工艺、样板和批量生产。','OEM · 你提供设计，我们协助制作','ODM · 一起开发适合你品牌的款式','告诉我们你的设计想法','你可以先分享想法。打样费用、起订数量、价格和交期，我们会了解需求后再与你确认。'],
+
   en:['Shop Wholesale Jewelry ↗','Create Custom Jewelry ↗','MADE FOR YOUR BRAND','Let’s bring your jewelry ideas to life.','Have a finished design or just an idea? Tell us what you have in mind. We can explore materials, samples and production options together.','OEM · Your design, made with our team','ODM · Let’s develop your next collection','Tell Us About Your Project','Start by sharing your idea. We’ll discuss sample costs, minimum quantities, pricing and timelines once we understand your needs.'],
+
   ru:['Украшения оптом ↗','Украшения на заказ ↗','УКРАШЕНИЯ ДЛЯ ВАШЕГО БРЕНДА','Воплотим вашу идею в украшение.','У вас есть готовый эскиз или пока только идея? Расскажите нам о ней. Вместе обсудим материалы, образцы и производство.','OEM · Вы предлагаете дизайн, мы помогаем с изготовлением','ODM · Вместе создадим новую коллекцию','Расскажите о вашем проекте','Поделитесь идеей. Стоимость образцов, тираж, цену и сроки обсудим после уточнения деталей.']
+
  };
+
  const ids=['.cz-b2b-wholesale','.cz-b2b-oem-link','#cz-b2b-kicker','#cz-b2b-oem-title','#cz-b2b-lead','#cz-b2b-oem-item','#cz-b2b-odm-item','#cz-oem-open-form','#cz-b2b-note'];
+
  function sync(){let code=(document.documentElement.lang||'en').slice(0,2).toLowerCase();let t=dictionary[code]||dictionary.en;ids.forEach((sel,i)=>{let node=document.querySelector(sel);if(node)node.textContent=t[i]});}
+
  function init(){sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
   const btn=document.getElementById('cz-oem-open-form');
+
    if(btn){
+
      btn.addEventListener('click',event=>{
+
        // Prevent older showroom code from opening Live Chat for this OEM action.
+
        event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+
        const panel=document.getElementById('cz-oem-enquiry-wrap');
+
        if(!panel)return;
+
        const opening=panel.hidden;
+
        panel.hidden=!opening;
+
        btn.setAttribute('aria-expanded',String(opening));
+
        if(opening){
+
          panel.scrollIntoView({behavior:'smooth',block:'start'});
+
          const first=panel.querySelector('input[name="company"]');
+
          if(first)setTimeout(()=>first.focus({preventScroll:true}),300);
+
        }
+
      },true);
+
    }
+
  }
+
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+
 })();
+
 </script>
 
 <script id="cz-oem-email-form-v2">
+
+(() => {
+
+  'use strict';
+
+  const dict={
+
+    zh:{title:'聊聊您的珠宝定制计划',intro:'告诉我们您的想法，也可以附上参考图片，我们会通过电子邮件与您讨论下一步。',company:'公司或品牌（选填）',person:'联系人 *',email:'电子邮箱 *',contact:'其他联系方式（选填）',service:'需要哪类定制服务？ *',quantity:'预计数量（选填）',message:'描述您的设计想法或要求 *',attachments:'上传设计图或参考照片（最多 3 张，共 10MB）',file1:'图片 1（选填）',file2:'图片 2（选填）',file3:'图片 3（选填）',consent:'我同意 CARATZON.COM 使用联系资料及设计文件处理本次报价与跟进。',send:'提交定制需求 ↗',note:'提交后将打开 FormSubmit 确认页面。图片通过该第三方服务转发；需要保密协议保护的设计请暂勿上传。',invalid:'仅接受 JPG / PNG 图片，总大小不得超过 10MB。'},
+
+    en:{title:'Tell Us About Your Jewelry Idea',intro:'No need to have every detail ready. Tell us what you have in mind, and add reference photos if you like. We’ll follow up by email.',company:'Company or brand (optional)',person:'What should we call you? *',email:'Your email for our reply *',contact:'Another way to reach you (optional)',service:'What kind of help do you need? *',quantity:'Approximate quantity (optional)',message:'Tell us about your idea or design *',attachments:'Have sketches or reference photos? Add up to 3 images (10MB total)',file1:'Image 1 (optional)',file2:'Image 2 (optional)',file3:'Image 3 (optional)',consent:'I agree that CARATZON.COM may use my contact details and design files to respond to this enquiry.',send:'Send My Project Idea ↗',note:'You’ll be taken to a FormSubmit confirmation page. Images pass through this third-party service, so please don’t upload designs requiring an NDA yet.',invalid:'Please use JPG / PNG images only, 10MB total maximum.'},
+
+    ru:{title:'Расскажите о вашей идее украшения',intro:'Необязательно продумывать всё заранее. Расскажите о вашей задумке и при желании добавьте изображения. Мы ответим по электронной почте.',company:'Компания или бренд (необязательно)',person:'Как к вам обращаться? *',email:'Эл. почта для ответа *',contact:'Дополнительный способ связи (необязательно)',service:'Какая услуга вам нужна? *',quantity:'Примерный тираж (необязательно)',message:'Расскажите о вашей идее или желаемом украшении *',attachments:'Есть эскизы или примеры? До 3 изображений, всего 10 МБ',file1:'Изображение 1 (необязательно)',file2:'Изображение 2 (необязательно)',file3:'Изображение 3 (необязательно)',consent:'Я согласен(-на) предоставить CARATZON.COM контакты и файлы для ответа на запрос.',send:'Отправить идею проекта ↗',note:'После отправки откроется страница FormSubmit. Изображения проходят через этот сторонний сервис. Пока не загружайте материалы, требующие NDA.',invalid:'Допускаются только JPG / PNG, общий размер не более 10 МБ.'}
+
+  };
+
+  function setup(){
+
+    const form=document.getElementById('cz-oem-enquiry-form');if(!form)return;
+
+    const inputs=[...form.querySelectorAll('input[type=file]')];
+
+    const status=document.getElementById('cz-oem-file-status');
+
+    const getLang=()=>dict[(document.documentElement.lang||'en').slice(0,2)]||dict.en;
+
+    function translate(){const t=getLang();form.querySelectorAll('[data-cz-oem]').forEach(el=>{el.textContent=t[el.dataset.czOem]||'';});document.getElementById('cz-oem-form-title').textContent=t.title;document.getElementById('cz-oem-form-intro').textContent=t.intro;form.elements.message.placeholder=({zh:'例如：耳环、铜材质、镀银、300 件',en:'e.g. earrings, copper, silver plating, 300 pieces',ru:'Например: серьги, медь, серебряное покрытие, 300 шт.'})[document.documentElement.lang]||'';}
+
+    function validate(){
+
+      const files=inputs.flatMap(x=>[...x.files]);
+
+      const valid=files.every(f=>['image/jpeg','image/png'].includes(f.type) && /\.(jpe?g|png)$/i.test(f.name));
+
+      const tooBig=files.reduce((n,f)=>n+f.size,0)>10*1024*1024;
+
+      if(!valid||tooBig){status.textContent=getLang().invalid;return false;}
+
+      status.textContent='';return true;
+
+    }
+
+    inputs.forEach(input=>input.addEventListener('change',()=>{if(!validate())input.value='';}));
+
+    form.addEventListener('submit',event=>{
+
+      if(!validate()){event.preventDefault();status.scrollIntoView({behavior:'smooth',block:'center'});return;}
+
+      // A normal browser multipart POST is needed for FormSubmit file attachments.
+
+      // Do not intercept with fetch / JSON: this is separate from place-order + Resend.
+
+    });
+
+    translate();new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
+  }
+
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
+
+})();
+
+</script>
+
+<!-- CARATZON B2B hero copy across RU / EN / 中文 -->
+
+
+<script id="cz-catalog-sidebar-script">
 (() => {
   'use strict';
-  const dict={
-    zh:{title:'聊聊你的珠寶訂製計劃',intro:'不需要一開始就準備好所有細節。告訴我們你的想法，也可以附上參考圖片，我們會透過 Email 跟你討論下一步。',company:'你的公司或品牌（選填）',person:'我們可以怎樣稱呼你？ *',email:'Your email for our reply *',contact:'其他聯絡方式（選填）',service:'你想做哪類訂製？ *',quantity:'大概需要多少件？（選填）',message:'說說你的想法或想製作的款式 *',attachments:'有設計圖或參考照片嗎？歡迎附上（最多 3 張，合共 10MB）',file1:'圖片 1（選填）',file2:'圖片 2（選填）',file3:'圖片 3（選填）',consent:'我同意將聯絡資料及設計檔案提供予 CARATZON.COM 作本次報價及跟進。',send:'送出我的訂製需求 ↗',note:'送出後會開啟 FormSubmit 確認頁面。圖片會經這項第三方服務轉寄給我們；需要保密協議保障的設計，請先不要上傳。',invalid:'只接受 JPG / PNG 圖片，總大小不可超過 10MB。'},
-    en:{title:'Tell Us About Your Jewelry Idea',intro:'No need to have every detail ready. Tell us what you have in mind, and add reference photos if you like. We’ll follow up by email.',company:'Company or brand (optional)',person:'What should we call you? *',email:'Your email for our reply *',contact:'Another way to reach you (optional)',service:'What kind of help do you need? *',quantity:'Approximate quantity (optional)',message:'Tell us about your idea or design *',attachments:'Have sketches or reference photos? Add up to 3 images (10MB total)',file1:'Image 1 (optional)',file2:'Image 2 (optional)',file3:'Image 3 (optional)',consent:'I agree that CARATZON.COM may use my contact details and design files to respond to this enquiry.',send:'Send My Project Idea ↗',note:'You’ll be taken to a FormSubmit confirmation page. Images pass through this third-party service, so please don’t upload designs requiring an NDA yet.',invalid:'Please use JPG / PNG images only, 10MB total maximum.'},
-    ru:{title:'Расскажите о вашей идее украшения',intro:'Необязательно продумывать всё заранее. Расскажите о вашей задумке и при желании добавьте изображения. Мы ответим по электронной почте.',company:'Компания или бренд (необязательно)',person:'Как к вам обращаться? *',email:'Эл. почта для ответа *',contact:'Дополнительный способ связи (необязательно)',service:'Какая услуга вам нужна? *',quantity:'Примерный тираж (необязательно)',message:'Расскажите о вашей идее или желаемом украшении *',attachments:'Есть эскизы или примеры? До 3 изображений, всего 10 МБ',file1:'Изображение 1 (необязательно)',file2:'Изображение 2 (необязательно)',file3:'Изображение 3 (необязательно)',consent:'Я согласен(-на) предоставить CARATZON.COM контакты и файлы для ответа на запрос.',send:'Отправить идею проекта ↗',note:'После отправки откроется страница FormSubmit. Изображения проходят через этот сторонний сервис. Пока не загружайте материалы, требующие NDA.',invalid:'Допускаются только JPG / PNG, общий размер не более 10 МБ.'}
-  };
-  function setup(){
-    const form=document.getElementById('cz-oem-enquiry-form');if(!form)return;
-    const inputs=[...form.querySelectorAll('input[type=file]')];
-    const status=document.getElementById('cz-oem-file-status');
-    const getLang=()=>dict[(document.documentElement.lang||'en').slice(0,2)]||dict.en;
-    function translate(){const t=getLang();form.querySelectorAll('[data-cz-oem]').forEach(el=>{el.textContent=t[el.dataset.czOem]||'';});document.getElementById('cz-oem-form-title').textContent=t.title;document.getElementById('cz-oem-form-intro').textContent=t.intro;}
-    function validate(){
-      const files=inputs.flatMap(x=>[...x.files]);
-      const valid=files.every(f=>['image/jpeg','image/png'].includes(f.type) && /\.(jpe?g|png)$/i.test(f.name));
-      const tooBig=files.reduce((n,f)=>n+f.size,0)>10*1024*1024;
-      if(!valid||tooBig){status.textContent=getLang().invalid;return false;}
-      status.textContent='';return true;
+  function start() {
+    const original = document.getElementById('category');
+    const nav = document.getElementById('czSidebarCategories');
+    const title = document.getElementById('czSidebarTitle');
+    if (!original || !nav || !title) return;
+    const translations = {
+      zh: {heading:'产品分类', all:'全部产品',earrings:'耳环',necklaces:'项链',rings:'戒指',bracelets:'手链',brooches:'胸针',pendants:'吊坠',sets:'套装',watches:'手表'},
+      en: {heading:'Categories',all:'All Products',earrings:'Earrings',necklaces:'Necklaces',rings:'Rings',bracelets:'Bracelets',brooches:'Brooches',pendants:'Pendants',sets:'Sets',watches:'Watches'},
+      ru: {heading:'Категории',all:'Все изделия',earrings:'Серьги',necklaces:'Колье',rings:'Кольца',bracelets:'Браслеты',brooches:'Броши',pendants:'Подвески',sets:'Комплекты',watches:'Часы'}
+    };
+    const lang = () => (document.documentElement.lang || 'en').slice(0,2).toLowerCase();
+    let lastSignature = '';
+    const normalize = value => String(value || '').toLowerCase().replace(/[\s_-]+/g,'');
+    // Category option labels can contain two language variants, e.g. 戒指 · 戒指.
+    // In the sidebar display only the first clear category name.
+    function categoryLabel(text) {
+      const parts = String(text || '').split(/\s*[·•|／/]\s*/).map(v=>v.trim()).filter(Boolean);
+      return parts[0] || String(text || '').trim();
     }
-    inputs.forEach(input=>input.addEventListener('change',()=>{if(!validate())input.value='';}));
-    form.addEventListener('submit',event=>{
-      if(!validate()){event.preventDefault();status.scrollIntoView({behavior:'smooth',block:'center'});return;}
-      // A normal browser multipart POST is needed for FormSubmit file attachments.
-      // Do not intercept with fetch / JSON: this is separate from place-order + Resend.
-    });
-    translate();new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    function render() {
+      const language = lang();
+      const t = translations[language] || translations.en;
+      const opts = Array.from(original.options);
+      const signature = language+'|'+opts.map(o=>o.value+'='+o.textContent).join('|');
+      if (signature !== lastSignature) {
+        title.textContent = t.heading;
+        const fragment=document.createDocumentFragment();
+        opts.forEach((option,index)=>{
+          const value = option.value;
+          const key = normalize(value);
+          const button=document.createElement('button');
+          button.type='button';
+          button.className='cz-sidebar-item';
+          button.dataset.categoryValue=value;
+          button.textContent=(index===0 || key==='all' || value==='') ? t.all : (t[key] || categoryLabel(option.textContent) || value);
+          button.addEventListener('click',()=>{
+            original.value=value;
+            original.dispatchEvent(new Event('change',{bubbles:true}));
+            original.dispatchEvent(new Event('input',{bubbles:true}));
+            syncActive();
+          });
+          fragment.appendChild(button);
+        });
+        nav.replaceChildren(fragment);
+        lastSignature=signature;
+      }
+      syncActive();
+    }
+    function syncActive(){
+      nav.querySelectorAll('.cz-sidebar-item').forEach(button=>{
+        const active=button.dataset.categoryValue===original.value;
+        button.setAttribute('aria-pressed',String(active));
+      });
+    }
+    let queued=false;
+    function requestRender(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;render()})}
+    new MutationObserver(requestRender).observe(original,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['value']});
+    new MutationObserver(requestRender).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    original.addEventListener('change',syncActive);
+    original.addEventListener('input',syncActive);
+    render();
+    window.addEventListener('load',requestRender,{once:true});
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
 })();
 </script>
+
+<script id="cz-mix-wholesale-i18n">
+(() => {
+  'use strict';
+  const label = document.getElementById('cz-mix-wholesale-note');
+  if(!label) return;
+  const translations = {
+    zh: '自由混搭款式 · 满 30 件即享批发价',
+    en: 'Mix & Match Styles · Wholesale Prices from 30 Pieces',
+    ru: 'Любые модели в одном заказе · Оптовые цены от 30 изделий'
+  };
+  const sync = () => {
+    const language = (document.documentElement.lang || 'zh').slice(0,2).toLowerCase();
+    label.textContent = translations[language] || translations.en;
+  };
+  new MutationObserver(sync).observe(document.documentElement, {attributes:true,attributeFilter:['lang']});
+  sync();
+})();
+</script>
+
+<!-- Keep Live Chat controls hidden even if product-enquiries.js adds them after load. -->
+<script id="cz-livechat-paused-controller">
+(() => {
+  'use strict';
+  const names = /^(?:live\s*chat|在線客服|在线客服|線上客服|线上客服|在線聊天|在线聊天|онлайн[-\s]?чат|чат с нами)(?:\s*[↗→◆●•])?$/i;
+  let checking = false;
+  function hideChatLaunchers() {
+    checking = false;
+    document.querySelectorAll('button,a,[role="button"]').forEach(el => {
+      if (el.closest('#cz-oem-enquiry-wrap,#cz-oem-enquiry-form')) return;
+      const label=(el.getAttribute('aria-label')||el.getAttribute('title')||el.textContent||'').trim().replace(/\s+/g,' ');
+      if (names.test(label)) el.setAttribute('data-cz-livechat-paused','');
+    });
+  }
+  function schedule() {
+    if (checking) return;
+    checking=true;
+    queueMicrotask(hideChatLaunchers);
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', () => {
+    hideChatLaunchers(); new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  }, {once:true});
+  else { hideChatLaunchers(); new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true}); }
+})();
+</script>
+<script id="cz-member-price-filters">
+(function(){
+  function update(){
+    const signed=window.CARATZON_PRICE_ACCESS===true;
+    document.body.classList.toggle('cz-member-signed-in',signed);
+    const sort=document.getElementById('sort');
+    if(sort&&!signed&&(sort.value==='priceAsc'||sort.value==='priceDesc')){sort.value='default';sort.dispatchEvent(new Event('change'));}
+    const max=document.getElementById('v9Max');
+    if(max&&!signed&&max.value){max.value='';max.dispatchEvent(new Event('input'));}
+  }
+  window.addEventListener('caratzon:auth',update);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',update);else update();
+})();
+</script>
+
+<dialog id="cz-guest-product-dialog" aria-labelledby="czgp-title">
+  <div class="czgp-inner">
+    <div class="czgp-head"><div><p class="czgp-kicker">CARATZON.COM / PRODUCT ENQUIRY</p><h2 id="czgp-title">咨询此商品</h2></div><button class="czgp-close" type="button" aria-label="Close" id="czgp-close">×</button></div>
+    <div id="czgp-product" class="czgp-summary"></div>
+    <form id="czgp-form">
+      <label for="czgp-channel" id="czgp-channel-label">联系方式 *</label>
+      <select id="czgp-channel" name="contact_method" required><option value="">请选择联系方式</option><option value="Email">Email</option><option value="WhatsApp">WhatsApp</option><option value="WeChat">WeChat</option><option value="Telegram">Telegram</option><option value="Phone">电话</option></select>
+      <label for="czgp-contact" id="czgp-contact-label">联系资料 *</label>
+      <input id="czgp-contact" name="contact_details" maxlength="180" required autocomplete="off" placeholder="Email / WhatsApp / WeChat ID" />
+      <label for="czgp-message" id="czgp-message-label">请输入消息 *</label>
+      <textarea id="czgp-message" name="message" required maxlength="3000" placeholder="想了解尺寸、材质、交期或报价？欢迎留言。"></textarea>
+      <button class="czgp-submit" id="czgp-submit" type="submit">发送咨询 ↗</button>
+      <p class="czgp-status" id="czgp-status" role="status" aria-live="polite"></p>
+      <p class="czgp-note" id="czgp-note">提交后，我们会透过你提供的联系方式回复。此表单不会直接完成订单或付款。</p>
+    </form>
+  </div>
+</dialog>
+<script id="cz-guest-product-enquiry-script">
+(()=>{
+'use strict';
+const dlg=document.getElementById('cz-guest-product-dialog');
+const form=document.getElementById('czgp-form');
+const product=document.getElementById('czgp-product');
+const status=document.getElementById('czgp-status');
+const submit=document.getElementById('czgp-submit');
+let selected=null;
+const translations={
+zh:['咨询此商品','联系方式 *','联系资料 *','请输入消息 *','发送咨询 ↗','请选择联系方式','想了解尺寸、材质、交期或报价？欢迎留言。','正在发送…','咨询已发送，我们会尽快联系你。','发送失败，请检查网络后再试。','提交后，我们会透过你提供的联系方式回复。此表单不会直接完成订单或付款。'],
+en:['Product enquiry','Contact method *','Your contact details *','Your message *','Send enquiry ↗','Select contact method','Ask us about specifications, materials, lead time or a quote.','Sending…','Your enquiry has been sent. We will get back to you.','Could not send. Please try again.','We will reply using the contact method you provide. This is not an order or payment.'],
+ru:['Запрос по товару','Способ связи *','Ваши контакты *','Сообщение *','Отправить запрос ↗','Выберите способ связи','Уточните размер, материал, сроки или стоимость.','Отправка…','Запрос отправлен. Мы свяжемся с вами.','Не удалось отправить. Попробуйте ещё раз.','Мы ответим указанным вами способом. Отправка запроса не является заказом или оплатой.']};
+function texts(){const l=(document.documentElement.lang||'zh').slice(0,2).toLowerCase();return translations[l]||translations.en;}
+function paint(){const t=texts();['czgp-title','czgp-channel-label','czgp-contact-label','czgp-message-label','czgp-submit'].forEach((id,i)=>document.getElementById(id).textContent=t[i]);form.querySelector('option[value=""]').textContent=t[5];document.getElementById('czgp-message').placeholder=t[6];document.getElementById('czgp-note').textContent=t[10];form.querySelector('option[value="Phone"]').textContent=({zh:'电话',en:'Phone',ru:'Телефон'})[document.documentElement.lang]||'Phone';dlg.querySelector('.czgp-kicker').textContent=({zh:'CARATZON.COM / 产品咨询',en:'CARATZON.COM / PRODUCT ENQUIRY',ru:'CARATZON.COM / ЗАПРОС ПО ТОВАРУ'})[document.documentElement.lang];}
+window.CARATZON_openGuestProductEnquiry=sku=>{
+ const p=(typeof products!=='undefined'&&Array.isArray(products))?products.find(x=>x.sku===sku):null;
+ if(!p)return;
+ const rawImage=p.image||p.original_image||p.card_image||'';
+ let imageURL='';
+ try {
+   const url=new URL(rawImage,location.href);
+   if(/^https?:$/.test(url.protocol)&&rawImage)imageURL=url.href;
+ } catch(_err) {}
+ selected={
+   sku:String(p.sku),
+   name:(typeof productTitle==='function'?productTitle(p):p.zh||p.en||p.sku),
+   category:p.category||'',
+   material:p.material||'',
+   color:p.color||'',
+   craft:p.craft||'',
+   imageURL,
+   pageURL:location.origin+location.pathname+'#collection'
+ };
+ product.replaceChildren();
+ if(imageURL){
+   const picture=document.createElement('img');
+   picture.src=imageURL;picture.alt=selected.name;picture.loading='lazy';
+   picture.className='czgp-preview-image';
+   product.append(picture);
+ }
+ const details=document.createElement('div');
+ details.className='czgp-preview-info';
+ const name=document.createElement('strong');name.textContent=selected.name;
+ const skuLine=document.createElement('span');skuLine.textContent='SKU '+selected.sku;
+ details.append(name,skuLine);
+ product.append(details);
+ form.reset();status.textContent='';paint();
+ if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
+ document.getElementById('czgp-channel').focus();
+};
+document.getElementById('czgp-close').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(!selected||!form.reportValidity())return;
+ const t=texts();submit.disabled=true;status.textContent=t[7];status.style.color='#735b4f';
+ const data=new FormData();
+ data.append('_subject','CARATZON.COM - Product enquiry - '+selected.sku);
+ data.append('_template','table');
+ data.append('source','CARATZON.COM product enquiry');
+ data.append('sku',selected.sku);data.append('product_name',selected.name);
+ data.append('product_image_url',selected.imageURL||'Not available');
+ data.append('product_page',selected.pageURL);
+ data.append('product_category',selected.category||'Not specified');
+ data.append('material',selected.material||'Not specified');
+ data.append('color',selected.color||'Not specified');
+ data.append('plating_finish',selected.craft||'Not specified');
+ data.append('contact_method',document.getElementById('czgp-channel').value);
+ data.append('contact_details',document.getElementById('czgp-contact').value.trim());
+ data.append('message',document.getElementById('czgp-message').value.trim());
+ data.append('submitted_at',new Date().toISOString());
+ try{
+  // Include a thumbnail attachment when available; the full image URL is ALWAYS included.
+  // This uses an ordinary multipart request and may depend on the email provider's AJAX support.
+  if(selected.imageURL&&new URL(selected.imageURL).origin===location.origin){
+    try{
+      const imgRes=await fetch(selected.imageURL,{cache:'force-cache'});
+      if(imgRes.ok){
+        const imageBlob=await imgRes.blob();
+        const mime=imageBlob.type.toLowerCase();
+        if(imageBlob.size>0&&imageBlob.size<=8*1024*1024&&/^image\/(jpeg|png|webp)$/.test(mime)){
+          const ext=mime==='image/jpeg'?'jpg':mime==='image/png'?'png':'webp';
+          data.append('attachment',imageBlob,selected.sku+'.'+ext);
+        }
+      }
+    }catch(imageErr){console.warn('Photo attachment unavailable; image URL will be included',imageErr)}
+  }
+  const res=await fetch('https://formsubmit.co/ajax/anson.fu101@gmail.com',{method:'POST',headers:{Accept:'application/json'},body:data});
+  const result=await res.json();
+  if(!res.ok||!(result.success===true||result.success==='true'))throw Error(result.message||'Enquiry not confirmed');
+  status.style.color='#356c48';status.textContent=t[8];form.reset();
+ }catch(err){console.error('Product enquiry submission failed',err);status.style.color='#a43f36';status.textContent=t[9];}
+ finally{submit.disabled=false;submit.textContent=t[4];}
+});
+window.addEventListener('caratzon:auth',paint);
+new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});paint();
+})();
+</script>
+
+<script id="cz-language-layout-v1">(()=>{const root=document.documentElement;function update(){const l=root.lang;const words={zh:['线上珠宝展厅','购物袋','关闭','产品详情'],en:['ONLINE JEWELRY SHOWROOM','Shopping bag','Close','Product details'],ru:['ШОУРУМ УКРАШЕНИЙ','Корзина','Закрыть','Описание товара']}[l];if(!words)return;document.querySelector('.brand small').textContent=words[0];document.getElementById('cartBtn').setAttribute('aria-label',words[1]);['v9Close','czgp-close','zoomClose','closeCart','memberClose'].forEach(id=>document.getElementById(id)?.setAttribute('aria-label',words[2]));document.getElementById('v9Detail').setAttribute('aria-label',words[3]);}
+function start(){update();new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['lang']});const header=document.querySelector('.header');const measure=()=>root.style.setProperty('--cz-header-height',header.offsetHeight+'px');measure();if('ResizeObserver' in window)new ResizeObserver(measure).observe(header);window.addEventListener('resize',measure);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();</script>
 </body></html>
+
