@@ -184,25 +184,236 @@ const choices={
  mood:['場景|Scene|Сцена','象牙白棚景|Ivory studio|Светлая студия','黑色絲絨|Black velvet|Чёрный бархат','暖色砂岩|Warm sandstone|Песчаник','冷灰鏡面|Cool mirror|Зеркало'],
  focus:['構圖重心|Focus point|Композиция','中央|Centre|По центру','左側|Left|Слева','右側|Right|Справа','上方|Upper|Сверху','下方|Lower|Снизу']
 };
-const ranges={ev:['曝光|Exposure|Экспозиция',-1,1,.1,' EV'],temp:['色溫|Temperature|Температура',3200,6800,100,' K'],power:['光比強度|Light contrast|Контраст света',0,100,1,'%'],seconds:['鏡頭時長|Duration|Длительность',2,5,1,' s']};
+const ranges={ev:['曝光|Exposure|Экспозиция',-1,1,.1,' EV'],temp:['色溫|Temperature|Температура',3200,6800,100,' K'],power:['光比強度|Light contrast|Контраст света',0,100,1,'%'],seconds:['鏡頭時長|Duration|Длительность',1,10,1,' s']};
 let frame=0,running=false,busy=false,elapsed=0,selected=0,shots=[],source='',photo=new Image(),gallery=[],saved=null;
 const el=(name,attrs={})=>Object.assign(document.createElement(name),attrs);
 const dimensions=()=>[[720,1280],[1280,720],[960,960]][$('ratio').selectedIndex];
+let student=true,firstPage=false,artwork=[null,null,null],pending=new Set(),details={title:'',author:'',idea:''},studentShots,shopShots;
+let mode='guest';
+const collections={};
+const stages=()=>mode==='guest'?[T('主圖|Hero photo|Основное фото'),T('細節近照|Detail|Детали'),T('佩戴照|Worn view|На модели')]:[T('設計手稿|Sketch|Эскиз'),T('效果圖 / 細節|Render / detail|Визуализация'),T('成品或佩戴照|Finished piece|Готовое изделие')];
+function ref(i){return student?(artwork[i]||artwork.find(Boolean)):photo}
+function studentPanel(){
+ $('student').innerHTML=`<b class="tag">${mode==='guest'?'06　 /　 PERSONAL STUDIO':'01　 /　 DESIGNER GALAXY'}</b><div class="grid"><label>${mode==='guest'?T('片名（選填）|Title (optional)|Название ролика'):T('作品名稱|Design title|Название')}<input id="title" maxlength="40" placeholder="${T('例如：月影|Moonlight|Лунный свет')}"></label><label>${mode==='guest'?T('品牌（選填）|Brand (optional)|Бренд'):T('署名（可用筆名）|Credit (optional)|Псевдоним')}<input id="author" maxlength="28"></label></div>
+ <label>${mode==='guest'?T('拍攝要求（選填）|Creative brief|Пожелания'):T('設計靈感|Design inspiration|Идея')}<textarea rows="2" id="idea" maxlength="200" placeholder="${mode==='guest'?T('例如：用柔和窗光突出耳環的反光。|Soft window light on the earrings|Мягкий свет из окна'):T('例如：從海浪的弧線取材，讓戒臂像水面一樣延伸。|What inspired this piece?|Что вдохновило на создание?')}"></textarea></label>
+ <p class="sub">${T('上載 1–3 張圖。每張對應一個鏡頭，留空會沿用第一張可用圖片。|Add 1–3 views. Empty shots use the first available image.|Добавьте 1–3 фото. Пустые планы используют первое фото.')}</p>
+ <div id="zone"><button id="multi" class="primary">${T('＋ 選取相片|＋ Choose photos|＋ Добавить фото')}</button><input type="file" id="many" hidden multiple accept="image/jpeg,image/png,image/webp"><small>${T('或拖放到此處|or drop here|или перетащите сюда')} · JPG / PNG / WebP · 15 MB</small></div>
+ <div class="trio">${stages().map((v,i)=>'<div><button id="pick'+i+'"><span>0'+(i+1)+'</span><img hidden alt=""><strong>＋</strong>'+v+'</button><input type="file" accept="image/webp,image/png,image/jpeg" hidden id="in'+i+'"><button hidden id="del'+i+'">'+T('移除|Remove|Удалить')+' ×</button></div>').join('')}</div>
+ <p id="msg" role="status" class="sub"></p><button id="credit">${mode==='guest'?T('將片名及品牌加入字幕|Apply title and brand|Добавить титры'):T('套用作品名及署名到字幕|Apply title and credit|Применить титры')}</button>
+ <p class="sub">${mode==='guest'?T('毋須登入。相片只在本頁暫存，重新整理後清除。請使用有權使用的照片。|No login. Photos stay in this tab until refresh. Use authorised photos.|Без входа. Фото до перезагрузки. Используйте свои снимки.'):T('只在本頁暫存，重新整理會清除。輸出前請確認有權使用作品及照片。毋須填寫學號、真名或聯絡資料。|Session only. Refresh clears designs. Use authorised images. No student ID or real name needed.|До перезагрузки страницы. Используйте разрешённые фото. Настоящее имя не требуется.')}</p>
+ <button id="next" class="primary">${T('帶作品到 06 製作影片 →|Continue to 06 →|Перейти в 06 →')}</button>`;
+ for(let k of Object.keys(details)){$(k).value=details[k];$(k).oninput=()=>{details[k]=$(k).value.trim();sync()}}
+ const target=artwork,queue=pending;
+ $('multi').onclick=()=>$('many').click();
+ function many(files){
+  if(busy)return;
+  const slots=target.map((im,i)=>!im&&!pending.has(i)?i:-1).filter(i=>i>=0);
+  if(files.length>slots.length){$('msg').textContent=T('空位不足。請先移除圖片，或按下方單格更換。|Remove an image or select a slot to replace it.|Освободите место или замените фото.');return}
+  files.forEach((file,i)=>put(file,slots[i]))
+ }
+ $('many').onchange=e=>{many([...e.target.files]);e.target.value=''};
+ $('zone').ondragover=e=>{e.preventDefault();$('zone').classList.add('drag')};
+ $('zone').ondragleave=()=>$('zone').classList.remove('drag');
+ $('zone').ondrop=e=>{e.preventDefault();$('zone').classList.remove('drag');many([...e.dataTransfer.files])};
+ for(let i=0;i<3;i++){
+  $('pick'+i).onclick=()=>$('in'+i).click();
+  $('del'+i).onclick=()=>{artwork[i]=null;refreshPics(i)};
+  $('in'+i).onchange=async e=>{
+   const f=e.target.files[0];if(!f)return;e.target.value='';await put(f,i)};
+ }
+ async function put(f,i){
+   if(!['image/jpeg','image/webp','image/png'].includes(f.type)||f.size>15000000){$('msg').textContent='JPG / PNG / WebP · max 15 MB';return}
+   const u=URL.createObjectURL(f);queue.add(i);$('pick'+i).disabled=true;$('msg').textContent='…';
+   try{let im=new Image();im.src=u;await im.decode();if(!im.naturalWidth||im.naturalWidth*im.naturalHeight>40000000)throw Error();
+    const c=el('canvas'),scale=Math.min(1,1536/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*scale));c.height=Math.max(1,Math.round(im.naturalHeight*scale));const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    const pic=new Image();pic.src=c.toDataURL('image/jpeg',.90);await pic.decode();target[i]=pic;if(target===artwork&&student)refreshPics(i)
+   }catch{if(target===artwork)$('msg').textContent=T('圖片未能讀取，請選另一張。|Invalid image.|Ошибка изображения.')}
+   finally{queue.delete(i);if(target===artwork){$('pick'+i).disabled=false;if(!queue.size&&target.some(Boolean))select(target.findIndex(Boolean))}URL.revokeObjectURL(u)}
+ }
+ if(mode==='guest'){
+  const first=$('student').querySelector('.grid');
+  for(const part of [$('zone'),$('student').querySelector('.trio'),$('msg')])$('student').insertBefore(part,first);
+ }
+ $('credit').onclick=applyTitle;
+ $('next').onclick=()=>{if(!ref(0)||pending.size){$('msg').textContent=T('請先選一張設計圖。|Choose a design first.|Выберите эскиз.');return}applyTitle();document.querySelector('#fn a[href="#6"]').click()};
+}
+function applyTitle(){
+ if(!student)return;
+ shots[0].caption=details.title;
+ shots[2].caption=details.author?(mode==='guest'?'':T('設計 · |Design · |Дизайн · '))+details.author:details.title;
+ select(selected)
+}
+function refreshPics(i){clearApproval();paintFit();
+ artwork.forEach((im,j)=>{let b=$('pick'+j),img=b.querySelector('img');img.hidden=!im;b.querySelector('strong').hidden=!!im;$('del'+j).hidden=!im;if(im)img.src=im.src;else img.removeAttribute('src')});
+ $('msg').textContent=T('已選圖片|Images|Фото')+' · '+artwork.filter(Boolean).length+' / 3';
+ $('result').replaceChildren();status('');select(i);
+}
+function switchMode(next){
+ if(busy)return;
+ if(mode!==next){
+  seq++;loading=false;
+  collections[mode]={artwork,details,shots,pending,ratio:$('ratio').selectedIndex};
+  mode=next;student=mode!=='store';
+  const old=collections[next];
+  artwork=old?.artwork||[null,null,null];details=old?.details||{title:'',author:'',idea:''};pending=old?.pending||new Set();shots=old?.shots||[];
+  $('ratio').selectedIndex=old?.ratio||0;
+ }
+ type=0;person=aiPerson=null;clearApproval();$("consent").checked=false;$("portraitFile").disabled=true;layoutWear();studentPanel();$('next').hidden=!firstPage;
+ if(!shots.length){preset(0);if(student)applyTitle()}
+ $('student').hidden=!student;$('stock').hidden=student;
+ for(const id of ['guest','own','store'])$(id).classList.toggle('on',mode===id);
+ $('result').replaceChildren();status('');
+ if(student)refreshPics(0);else{catalog(true);select(0)}
+}
+function pageMode(){
+ host.classList.toggle('first',firstPage);
+ if(firstPage&&mode!=='own')switchMode('own');
+ $('next').hidden=!firstPage;
+ $('headTitle').textContent=firstPage?T('我的首飾設計|My jewellery design|Мой дизайн'):T('AI 首飾短片工作室|AI jewellery film studio|ИИ-студия украшений');
+ $('tag').textContent=firstPage?'01　 /　 DESIGNER GALAXY':'06　 /　 QILIN STUDIO';
+}
+
+const W={
+ kind:['首飾種類|Jewellery|Изделие','耳環|Earrings|Серьги','戒指|Ring|Кольцо','項鏈|Necklace|Колье','手鐲 / 手鏈|Bracelet|Браслет','胸針|Brooch|Брошь','手錶|Watch|Часы','髮飾|Hair accessory|Украшение для волос'],
+ display:['產品展示|Display|Подача','平放|Flat lay|Раскладка','360° 旋轉|360 degree turntable|Вращение 360°','懸浮|Floating|В воздухе','首飾盒|Jewellery box|Футляр'],
+ fx:['光影效果|Finish|Эффекты','自然|Natural|Естественный','掃光|Light sweep|Скользящий свет','倒影|Reflection|Отражение','散景|Bokeh|Боке','花瓣飄落|Falling petals|Лепестки'],
+ face:['取景|Crop|Кадр','半臉|Half face|Пол-лица','全臉|Full face|Лицо','只拍佩戴位置|Detail only|Детали'],
+ gender:['模特兒|Model|Модель','女性|Female|Женщина','男性|Male|Мужчина'],
+ age:['年齡|Age|Возраст','青年|Young adult|Молодой возраст','中年|Middle aged adult|Средний возраст','長者|Senior adult|Пожилой возраст','兒童|Child|Ребёнок','青少年|Teenager|Подросток'],
+ look:['外貌|Appearance|Типаж','東亞|East Asian|Восточная Азия','歐洲|European|Европа','中東|Middle Eastern|Ближний Восток','非洲|African|Африка','南亞|South Asian|Южная Азия','拉丁美洲|Latin American|Латинская Америка'],
+ skin:['膚色|Skin tone|Тон кожи','自然|Natural|Естественный','淺色|Fair|Светлый','小麥色|Tan|Смуглый','深色|Deep|Тёмный'],
+ outfit:['服裝|Outfit|Одежда','簡約便服|Casual|Повседневная','商務西裝|Business suit|Костюм','晚宴禮服|Evening wear|Вечерний наряд','婚禮|Wedding attire|Свадебный наряд','傳統服飾|Traditional attire|Традиционная одежда'],
+ place:['環境|Setting|Сцена','攝影棚|Studio|Студия','巴黎街道|Paris street|Париж','杜拜酒店|Dubai hotel|Дубай','咖啡店|Cafe|Кафе','花園|Garden|Сад','日光客廳|Sunny living room|Гостиная']
+};
+const modelModes=['純產品|Product only|Без модели','AI 模特兒|AI model|ИИ-модель','真人試戴|My model|Своё фото','混合廣告|Mixed ad|Реклама'];
+const inputs={px:['水平|Horizontal|По X',0,100,50],py:['垂直|Vertical|По Y',0,100,50],scale:['大小|Scale|Размер',1,95,15],turn:['旋轉|Rotation|Угол',-180,180,0],cut:['去白底|White removal|Белый фон',0,110,28]};
+let type=0,person=null,aiPerson=null,layer=null,cache='',revision=0,jobPending=false;
+const ix=k=>$(k).selectedIndex,english=k=>W[k][ix(k)+1].split('|')[1],wear=i=>type===1||type===2||(type===3&&i===1),useAI=()=>type===1||(type===3&&ix('mixed')===0),portrait=()=>useAI()?aiPerson:person;
+const selectBox=k=>'<label>'+T(W[k][0])+'<select id="'+k+'">'+W[k].slice(1).map(v=>'<option>'+T(v)+'</option>').join('')+'</select></label>';
+const enAction=['ear visible, slight head turn','hand in focus, slowly flex fingers','neckline visible over clothing, gentle shoulder turn','wrist clearly visible, turn wrist slightly','jacket lapel visible, slight turn','wrist in view, tilt wrist','hair swept back, subtle head turn'];
+function wearPanel(){
+ return `<section id="director"><b class="tag">ART DIRECTION　 /　 04</b><div class="options">${modelModes.map((v,i)=>'<button id="style'+i+'">'+T(v)+'</button>').join('')}</div>
+ <div class="grid">${selectBox('kind')}<label>${T('片長|Duration|Длина')}<select id="len"><option>5 s</option><option selected>10 s</option><option>15 s</option><option>30 s</option><option disabled>—</option></select></label></div>
+ <div class="grid" id="objectOpts">${selectBox('display')+selectBox('fx')}</div>
+ <div id="casting"><label id="mixLabel">${T('佩戴鏡頭來源|Model source|Источник')}<select id="mixed"><option>AI</option><option>${T('真人照片|Portrait|Фото')}</option></select></label>
+ <div id="aiOpts"><label>${T('模特兒設定 · 30 組|30 model presets|30 профилей')}<select id="profiles"></select></label>
+ <div class="grid">${['gender','age','look','skin','outfit','place','face'].map(selectBox).join('')}</div>
+ <div class="row"><input class="wide" id="aiPin" type="password" autocomplete="off" placeholder="${T('4090 配對碼|Pairing code|Код')}"><button class="primary" id="makeModel">${T('生成模特兒|Generate model|Создать модель')}</button></div>
+ <p class="sub">${T('需本機 SDXL。設定用於生成新模特兒，選擇後請重新生成。|Local SDXL required. Generate again after changes.|Нужен SDXL. После изменений повторите генерацию.')}</p></div>
+ <div id="realOpts"><label class="check"><input type="checkbox" id="consent">${T('本人有權使用這張照片，未成年人已獲監護人同意。|I have permission, including guardian consent for minors.|Есть разрешение и согласие опекуна для детей.')}</label>
+ <input id="portraitFile" type="file" accept="image/png,image/jpeg,image/webp" disabled><p class="sub">${T('請使用穿着得體、佩戴位置清晰的照片。|Use a clothed portrait with the target area visible.|Используйте фото в одежде с видимой зоной примерки.')}</p></div>
+ <p id="feedback" role="status"></p>
+ <div id="fit"><b>${T('佩戴位置 · 拖動圖片上的首飾|Drag jewellery to fit|Переместите украшение')}</b><canvas id="try" width="540" height="540"></canvas>
+ <div class="grid">${Object.entries(inputs).map(([k,[v,min,max,val]])=>'<label>'+T(v)+'<output id="read'+k+'"></output><input id="'+k+'" type="range" min="'+min+'" max="'+max+'" value="'+val+'"></label>').join('')}</div>
+ <small>${T('佩戴鏡頭採用第一張可用產品圖。請用單件白底圖，核對尺寸及邊緣。|First available product image. Use one item on white. Check edges and size.|Первое фото изделия. Используйте один предмет на белом фоне.')}</small>
+ <label class="check"><input type="checkbox" id="approved">${T('已確認佩戴預覽，允許將合成圖加入製作單。|Approve placement and include composite in job.|Подтверждаю примерку и передачу кадра.')}</label>
+ <button id="forget">${T('清除模特兒照片|Remove portraits|Удалить фото')}</button></div></div>
+ <button id="plan">${T('按模式套用三段分鏡|Apply three-shot plan|Применить три плана')}</button><p class="sub" id="sequence"></p></section>`
+}
+function describe(i){
+ if(!wear(i))return 'Product alone, no people or hands. '+english('display')+', '+english('fx')+'.';
+ return 'Keep the same fully dressed person and the '+english('kind')+' in the exact fitted position. Age appropriate catalogue shot, modest styling, '+enAction[ix('kind')]+'. Preserve identity, anatomy and expression. No additional people.';
+}
+function clearApproval(){revision++;$('approved').checked=false;layer=null;cache='';$('result').replaceChildren()}
+function fitImage(){
+ const a=portrait(),b=ref(0);
+ if(!a||!b?.naturalWidth)return null;
+ const [w,h]=dimensions(),sig=[w,h,...Object.keys(inputs).map(k=>$(k).value)].join(',');
+ if(layer&&cache===sig)return layer;
+ const c=el('canvas',{width:w,height:h}),x=c.getContext('2d'),r=Math.min(w/a.naturalWidth,h/a.naturalHeight);
+ x.fillStyle='#edeae4';x.fillRect(0,0,w,h);x.drawImage(a,(w-a.naturalWidth*r)/2,(h-a.naturalHeight*r)/2,a.naturalWidth*r,a.naturalHeight*r);
+ const q=Math.min(1,1024/Math.max(b.naturalWidth,b.naturalHeight)),p=el('canvas',{width:Math.max(1,Math.round(b.naturalWidth*q)),height:Math.max(1,Math.round(b.naturalHeight*q))}),y=p.getContext('2d',{willReadFrequently:true});y.drawImage(b,0,0,p.width,p.height);
+ const cut=+$('cut').value;
+ if(cut){const img=y.getImageData(0,0,p.width,p.height),v=img.data;for(let j=0;j<v.length;j+=4)v[j+3]*=Math.max(0,Math.min(1,(255-Math.min(v[j],v[j+1],v[j+2])-cut*.45)/(cut*.55)));y.putImageData(img,0,0)}
+ const size=Math.min(w,h)*$('scale').value/100/Math.max(p.width,p.height);
+ x.translate(w*$('px').value/100,h*$('py').value/100);x.rotate(Math.PI*$('turn').value/180);x.scale(size,size);x.drawImage(p,-p.width/2,-p.height/2);
+ layer=c;cache=sig;return c
+}
+function refFilm(i){return wear(i)?fitImage()||ref(i):ref(i)}
+function paintFit(){
+ if(!$('fit'))return;
+ const c=$('try'),a=type&&portrait()&&ref(0)?.naturalWidth?fitImage():null;
+ $('fit').hidden=!type||!portrait();c.hidden=!a;$('approved').disabled=!a;
+ if(!a)c.width=1;if(a){c.width=a.width;c.height=a.height;c.getContext('2d').drawImage(a,0,0)}
+ for(let k in inputs)$('read'+k).value=$(k).value+(k==='turn'?'°':k==='cut'?'':'%')
+}
+function checkFit(){
+ if(!type)return true;
+ if(!portrait()||!$('approved').checked||(!useAI()&&!$('consent').checked)||!fitImage()){status(T('請先加入模特兒並確認佩戴位置。|Add a model and approve the fitting first.|Сначала подтвердите примерку.'));return false}return true
+}
+function layoutWear(){
+ const ai=useAI();$('objectOpts').hidden=type===1||type===2;$('casting').hidden=!type;$('mixLabel').hidden=type!==3;$('aiOpts').hidden=!ai;$('realOpts').hidden=ai;
+ for(let i=0;i<4;i++)$('style'+i).classList.toggle('on',i===type);
+ $('sequence').textContent=type===3?T('產品全貌 → 模特兒佩戴 → 品牌片尾|Product → On model → Brand|Изделие → Примерка → Бренд'):type?T('佩戴全貌 → 細節 → 定鏡|Portrait → Detail → Hold|Портрет → Детали → Финал'):T('純產品 · 不加入模特兒。場景、特效及旋轉由 AI 嘗試生成。|No model. Scenes and rotation are AI directions.|Без модели. Сцены и вращение задаются для ИИ.');
+ const young=ix('age')>=3;
+ $('outfit').disabled=young;if(young)$('outfit').selectedIndex=0;
+ paintFit()
+}
+async function makeModel(){
+ const code=$('aiPin').value.trim(),fb=$('feedback'),button=$('makeModel');
+ if(!code){fb.textContent=T('請先輸入配對碼|Enter code|Введите код');return}
+ const id=revision;
+ button.disabled=true;fb.textContent=T('正在生成模特兒…|Rendering…|Генерация…');
+ const description=['Photorealistic jewellery catalogue reference portrait, one fully clothed person, no jewellery, unadorned, plain outfit, no text, sharp natural skin, soft realistic light',...['gender','age','look','skin','outfit','place','face'].map(english),enAction[ix('kind')],ix('age')>=3?'wholesome family setting, age-appropriate everyday clothing, high collar, long sleeves, natural appearance, no makeup':''].join(', ');
+ try{
+ const r=await fetch('http://127.0.0.1:11446/model',{method:'POST',headers:{'Content-Type':'application/json','X-Qilin':code},body:JSON.stringify({description,format:ix('ratio'),seed:ix('profiles')+10593})});
+ const res=await r.json();if(!r.ok||!res.image)throw Error(res.message||'Check V4 Start.cmd / SDXL');
+ const im=new Image();im.src=res.image;await im.decode();if(id!==revision){fb.textContent=T('設定已變更，請重新生成。|Settings changed. Retry.|Повторите генерацию.');return}
+ aiPerson=im;fb.textContent='✓ SDXL';clearApproval();layoutWear();select(type===3?1:0)
+ }catch(e){fb.textContent=T('未能生成，請檢查 V4 主機、配對碼及 SDXL 模型。|Check V4 server, code and SDXL. |Проверьте SDXL и код. ')+e.message.slice(0,145)}
+ finally{button.disabled=false;$('aiPin').value=''}
+}
+function bindWear(){
+ const update=()=>{pause();clearApproval();layoutWear();select(type===3?1:0)};
+ for(let i=0;i<4;i++)$('style'+i).onclick=()=>{type=i;update()};
+ $('mixed').onchange=update;
+ const names=['Mira','Leon','Aya','Kai','Zara','Eli','Noor','Alex','Lina','Hugo','Nia','Theo','Maya','Adam','Ines','Max','Yuki','Omar','Iris','Ivan','Sana','Rui','April','Leo','Alma','Jin','Sofia','Sam','Anya','Ben'];
+ $('profiles').replaceChildren(...names.map((n,i)=>new Option(n+' · '+T(W.age[Math.floor(i/6)+1])+' · '+T(W.gender[i%2+1]),i)));
+ const reset=()=>{aiPerson=null;update()};
+ $('profiles').onchange=()=>{let n=ix('profiles');$('gender').selectedIndex=n%2;$('age').selectedIndex=Math.floor(n/6);$('look').selectedIndex=n%6;$('skin').selectedIndex=n%4;$('outfit').selectedIndex=n%5;$('place').selectedIndex=n%6;reset()};
+ for(let k of Object.keys(W))$(k).onchange=()=>{if(k==='display'||k==='fx')sync();else reset()};
+ $('makeModel').onclick=makeModel;
+ if(typeof location!=='undefined'&&location.protocol==='file:'){
+ $('makeModel').hidden=$('aiPin').hidden=true;
+ $('aiOpts').querySelector('p').textContent=T('離線示範只供選設定。生成人像請用已更新的網站連接本機。|Offline demo. Generate portraits from the updated website.|Для генерации откройте обновлённый сайт.')
+ }
+ $('consent').onchange=()=>{$('portraitFile').disabled=!$('consent').checked;if(!$('consent').checked){person=null;update()}};
+ $('portraitFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f||!$('consent').checked)return;e.target.value='';
+ if(f.size>15000000||!/^image\/(png|jpeg|webp)$/.test(f.type))return $('feedback').textContent='JPG, PNG, WebP · 15 MB';
+ const url=URL.createObjectURL(f),id=revision;
+ try{let im=new Image();im.src=url;await im.decode();if(im.naturalWidth*im.naturalHeight>40000000)throw Error();if(id!==revision||!$('consent').checked)return;person=im;$('feedback').textContent='';update()}
+ catch{$('feedback').textContent=T('請換一張較小的照片|Try a smaller image|Выберите другое фото')}finally{URL.revokeObjectURL(url)}
+ };
+ $('forget').onclick=()=>{person=aiPerson=null;$('consent').checked=false;$('portraitFile').disabled=true;update()};
+ for(const k in inputs)$(k).oninput=()=>{clearApproval();paintFit();select(type===3?1:0)};
+ const drag=e=>{if(busy)return;const r=$('try').getBoundingClientRect();$('px').value=Math.round((e.clientX-r.left)*100/r.width);$('py').value=Math.round((e.clientY-r.top)*100/r.height);$('px').oninput()};
+ $('try').onpointerdown=e=>{$('try').setPointerCapture(e.pointerId);drag(e)};$('try').onpointermove=e=>{if($('try').hasPointerCapture(e.pointerId))drag(e)};
+ $('len').onchange=()=>{const a=[[2,1,2],[3,3,4],[5,5,5],[10,10,10]][ix('len')];if(a){shots.forEach((s,i)=>s.seconds=a[i]);select(selected)}};
+ $('plan').onclick=()=>{shots.forEach((s,i)=>{s.shot=wear(i)?0:[0,2,0][i];s.move=wear(i)?[0,1,0][i]:[1,3,2][i];s.angle=wear(i)?0:[2,1,0][i]});select(0)};
+ layoutWear()
+}
+
+choices.mood.push('雲石|Marble|Мрамор','水波|Water ripples|Вода','花園|Flower garden|Сад','沙丘|Dunes|Дюны');
 function ui(){
 root.innerHTML=`<style>
 :host{display:block;width:min(1420px,94%);margin:0 auto 42px;font:14px/1.55 system-ui,sans-serif;color:#28392f;--dark:#173a31;--edge:#dddcd4} :host([hidden]){display:none}*{box-sizing:border-box}button,input,textarea,select{font:inherit;color:inherit}button,select,input[type=range]{cursor:pointer}button,select,input:not([type=range]),textarea{border:1px solid var(--edge);border-radius:6px;padding:9px 11px;background:#fff;min-width:0}button:hover,button.on{border-color:#987245;background:#faf3e4}button:disabled{opacity:.5;cursor:wait}button.primary{background:var(--dark);color:white;border-color:var(--dark)}.row,header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin:20px 0}h2{font:500 clamp(23px,3vw,34px) Georgia,serif;margin:0}small,.sub{font-size:12px;color:#647068}b.tag{font:12px Georgia;letter-spacing:2px;color:#996631}.layout{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(340px,1fr);gap:20px;align-items:start}.viewer{background:#142620;color:white;padding:16px;border-radius:12px}.screen{display:grid;place-items:center;height:clamp(320px,47vh,555px);margin:12px 0;background:#0b1613;border-radius:6px;overflow:hidden}canvas{display:block;max-height:100%;max-width:100%;object-fit:contain;height:100%;width:100%}.transport{display:flex;align-items:center;gap:12px;font:13px monospace}.viewer button{background:transparent;color:#f5ddae;border:1px solid #5c7063}.viewer .row{justify-content:space-between;font:12px monospace;color:#f1d6a8}input[type=range]{accent-color:#b5915b;width:100%;margin:5px 0;min-width:0}#time{white-space:nowrap}article{padding:20px;border:1px solid var(--edge);background:#fff;border-radius:12px}label{display:block;font-size:13px;font-weight:500}select,textarea,label input{display:block;width:100%;margin-top:5px;font-weight:400}textarea{resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 15px;margin:14px 0}.grid>*{min-width:0}output{float:right;color:#926130}#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#tabs button{text-align:left;min-width:0;overflow-wrap:anywhere}#tabs button.on{box-shadow:inset 0 -3px #ad8247}#tabs strong{font:21px Georgia;color:#9e713f;display:block}.tools{margin:14px 0}.tools button{flex:1}#gallery{display:flex;gap:7px;overflow:auto;margin:10px 0}#gallery button{padding:3px}#gallery img{width:64px;height:64px;object-fit:contain;display:block}#sku{flex:1;width:130px}hr{border:0;border-top:1px solid var(--edge);margin:17px 0}summary{cursor:pointer;padding:7px 0}#status{color:#8c4d20;overflow-wrap:anywhere}a{color:var(--dark)}#desc{margin-top:8px}#editor{border:0;padding:0;margin:0;min-width:0}#canvasbox{min-width:0}.sub{margin:8px 0}video{width:100%;max-height:350px;background:black}#art{width:100%;margin:8px 0}.wide{flex:1}#ratio{width:auto;margin:0}#models{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:810px){.layout{grid-template-columns:1fr}.screen{height:360px}article{padding:13px}.viewer{padding:10px}#tabs button{padding:8px;font-size:12px}.grid{gap:10px}select{padding:8px 4px}header{margin-top:12px}.tools{gap:6px}.tools button{font-size:13px}}
+[hidden]{display:none!important}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.trio button{display:block;width:100%;padding:8px;font-size:12px;overflow-wrap:anywhere}.trio div>button:first-child{background:#faf8f3;border:1px dashed #bfa786}.trio img,.trio strong{display:block;width:100%;height:84px;object-fit:contain;font:30px/84px Georgia;color:#987245}.trio span{display:block;text-align:left;color:#906532;font:16px Georgia}#next{width:100%}#modes{margin-bottom:16px}#student{margin-bottom:15px}:host(.first) #canvasbox,:host(.first) #modes,:host(.first) header .row,:host(.first) #editor>hr,:host(.first) #editor>hr~*{display:none!important}:host(.first) .layout{display:block}:host(.first) article{max-width:820px;margin:auto}:host(.first) header{max-width:820px;margin:20px auto}#student input{width:100%}
+#zone{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px;border:1px dashed #b5a283;border-radius:8px;background:#faf8f2}#zone.drag{background:#e2f0e7}#modes{gap:5px}#modes button{flex:1;padding:10px 4px;font-size:13px}#modes button.on{background:#173a31;color:white;border-color:#173a31}#msg{color:#79552e}#student .grid{margin:10px 0}#student .trio img{object-fit:contain}
+
+#director{padding:15px;border-radius:12px;background:#f6f4ed;margin-bottom:16px}#director .options,#director .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}#director label{min-width:0}#director select{max-width:100%}#director button.on{background:#173a31;color:white}#director .check{display:flex;align-items:center;gap:8px;margin:12px 0}#director input[type=checkbox]{width:auto;accent-color:#173a31}#try{display:block;width:100%;height:auto;touch-action:none;cursor:move}#director [hidden]{display:none!important}#director .tag{font:12px Georgia;letter-spacing:2px;color:#84663d}#feedback{overflow-wrap:anywhere}#director output{float:right}#director .sub{line-height:1.6}
 </style>
-<header><div><b class="tag">06　 /　 QILIN STUDIO</b><h2>${T('AI 首飾短片工作室|AI jewellery film studio|ИИ-студия украшений')}</h2></div><div class="row"><select id="ratio" aria-label="Format"><option>9:16 · Reels</option><option>16:9 · YouTube</option><option>1:1 · Feed</option></select><button id="cover">${T('下載封面|Cover JPG|Обложка')}</button></div></header>
+<header><div><b class="tag" id="tag">06　 /　 QILIN STUDIO</b><h2 id="headTitle">${T('AI 首飾短片工作室|AI jewellery film studio|ИИ-студия украшений')}</h2></div><div class="row"><select id="ratio" aria-label="Format"><option>9:16 · Reels</option><option>16:9 · YouTube</option><option>1:1 · Feed</option></select><button id="cover">${T('下載封面|Cover JPG|Обложка')}</button></div></header>
 <div class="layout"><div id="canvasbox"><div class="viewer"><div class="row"><span>CARATZON.COM　 /　 <span id="num"></span></span><span id="size"></span></div><div class="screen"><canvas id="film"></canvas></div><div class="transport"><button id="play" aria-label="Play / Pause">▶</button><input type="range" aria-label="Timeline" id="seek" min="0" step=".01"><span id="time"></span></div></div>
 <div id="tabs"></div><div class="sub">${T('按分鏡逐個調整。預覽使用原相裁切、運鏡和模擬光效。新視角、環繞及場景重建由 AI 處理。|Select a shot to edit. Preview uses crops, motion and simulated lighting. New viewpoints, orbit and scenes require AI.|Выберите план. Предпросмотр использует кадрирование и свет. Новые ракурсы, облёт и сцены создаёт ИИ.')}</div>
 <div class="row tools"><button id="record" class="primary">${T('匯出相片短片|Export photo film|Экспорт слайд-шоу')}</button><button id="job">${T('下載 AI 製作單|Download AI job|Скачать задание ИИ')}</button></div>
 <p id="status" role="status"></p><div id="result"></div>
-<details open><summary>${T('本機 AI 生成 · 4090|Local AI render · 4090|Локальная генерация · 4090')}</summary><p class="sub">${T('限已安裝工作室的電腦。啟動 Start.cmd，輸入本次配對碼，影片會儲存在本機 Videos / Qilin。|Start Start.cmd on this PC. Enter the pairing code. Output in Videos / Qilin.|На этом ПК запустите Start.cmd. Введите код. Результат в Videos / Qilin.')}</p><div class="row"><input class="wide" type="password" autocomplete="off" id="pin" placeholder="${T('本機配對碼|Pairing code|Код')}"><button class="primary" id="generate">${T('生成 AI 影片|Generate AI film|Создать видео')}</button></div><p id="report" role="status" style="overflow-wrap:anywhere"></p></details><details><summary>${T('如何生成 AI 影片？|How to render AI video|Как создать ИИ-видео')}</summary><div class="sub">${T('下載製作單後，交給工作室或將 JSON 拖到 4090 電腦的 Render.cmd。製作單包含圖片及分鏡，請只分享有權使用的素材。網頁不會自動上傳或扣費。|Send the job to the studio or drop the JSON on Render.cmd on the rendering PC. Includes images and shots. Use authorised images. No automatic upload or charge.|Передайте JSON студии или перетащите на Render.cmd на рабочем ПК. Внутри фото и планы. Используйте свои материалы. Нет автоматической отправки или оплаты.')}</div></details>
+<details><summary>${T('本機 AI 生成 · 4090|Local AI render · 4090|Локальная генерация · 4090')}</summary><p class="sub">${T('限已安裝工作室的電腦。啟動 Start.cmd，輸入本次配對碼，影片會儲存在本機 Videos / Qilin。|Start Start.cmd on this PC. Enter the pairing code. Output in Videos / Qilin.|На этом ПК запустите Start.cmd. Введите код. Результат в Videos / Qilin.')}</p><div class="row"><input class="wide" type="password" autocomplete="off" id="pin" placeholder="${T('本機配對碼|Pairing code|Код')}"><button class="primary" id="generate">${T('生成 AI 影片|Generate AI film|Создать видео')}</button></div><p id="report" role="status" style="overflow-wrap:anywhere"></p></details><details><summary>${T('如何生成 AI 影片？|How to render AI video|Как создать ИИ-видео')}</summary><div class="sub">${T('下載製作單後，交給工作室或將 JSON 拖到 4090 電腦的 Render.cmd。製作單包含圖片及分鏡，請只分享有權使用的素材。網頁不會自動上傳或扣費。|Send the job to the studio or drop the JSON on Render.cmd on the rendering PC. Includes images and shots. Use authorised images. No automatic upload or charge.|Передайте JSON студии или перетащите на Render.cmd на рабочем ПК. Внутри фото и планы. Используйте свои материалы. Нет автоматической отправки или оплаты.')}</div></details>
 <details><summary>${T('檢視分鏡指令|Shot prompts|Промпты')}</summary><div id="models"></div></details></div>
-<article><fieldset id="editor"><div class="row"><b class="wide">${T('產品素材|Product image|Изображение')}</b><button id="upload">${T('＋ 上載相片|＋ Upload|＋ Загрузить')}</button><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden></div>
-<input id="art" type="search" placeholder="${T('輸入 SKU 或品名|SKU or product name|Артикул или название')}"><select id="sku" style="width:100%" aria-label="Product"></select><div id="gallery"></div><small id="name"></small>
-<hr><div class="row" id="looks">${['柔光精品|Soft studio|Мягкий свет','暗調奢華|Low key|Тёмный фон','暖陽特寫|Sunlit|Тёплый свет'].map((v,i)=>'<button data-look="'+i+'">'+T(v)+'</button>').join('')}</div>
+<article><fieldset id="editor"><div id="modes" class="row"><button id="guest">${T('自選相片|My photos|Мои фото')}</button><button id="own">${T('星圖 · 學生作品|Student design|Мой дизайн')}</button><button id="store">${T('展廳商品|Showroom|Витрина')}</button></div><section id="student"></section><section id="stock"><div class="row"><b class="wide">${T('產品素材|Product image|Изображение')}</b><button id="upload" hidden>${T('＋ 上載相片|＋ Upload|＋ Загрузить')}</button><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+<input id="art" type="search" placeholder="${T('輸入 SKU 或品名|SKU or product name|Артикул или название')}"><select id="sku" style="width:100%" aria-label="Product"></select><div id="gallery"></div><small id="name"></small></section>
+<hr>${wearPanel()}<div class="row" id="looks">${['柔光精品|Soft studio|Мягкий свет','暗調奢華|Low key|Тёмный фон','暖陽特寫|Sunlit|Тёплый свет'].map((v,i)=>'<button data-look="'+i+'">'+T(v)+'</button>').join('')}</div>
 <div id="desc"></div><div class="grid">${Object.entries(choices).map(([k,v])=>'<label>'+T(v[0])+'<select id="'+k+'">'+v.slice(1).map(s=>'<option>'+T(s)+'</option>').join('')+'</select></label>').join('')}
 ${Object.entries(ranges).map(([k,[s,min,max,step]])=>'<label>'+T(s)+'<output id="o'+k+'"></output><input id="'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'"></label>').join('')}</div>
 <label>${T('此鏡字幕 · 可留空|Caption · optional|Подпись')}<input id="caption" maxlength="52"></label>
@@ -211,12 +422,12 @@ ${Object.entries(ranges).map(([k,[s,min,max,step]])=>'<label>'+T(s)+'<output id=
 }
 const total=()=>shots.reduce((a,b)=>a+b.seconds,0),start=i=>shots.slice(0,i).reduce((a,b)=>a+b.seconds,0),status=t=>$('status').textContent=t;
 function preset(n){
- shots=[0,1,2].map(i=>({angle:[0,2,1][i],shot:[0,2,0][i],move:[1,3,2][i],light:[[0,1,0],[3,2,3],[1,4,1]][n][i],mood:n,focus:0,ev:[0,-.4,.15][n],temp:[5300,4700,3900][n],power:[27,72,48][n],seconds:[3,3,4][i],caption:shots[i]?.caption??(i===2?'Caratzon.com':''),note:shots[i]?.note||''}));
+ shots=[0,1,2].map(i=>({angle:[0,2,1][i],shot:[0,2,0][i],move:[1,3,2][i],light:[[0,1,0],[3,2,3],[1,4,1]][n][i],mood:n,focus:0,ev:[0,-.4,.15][n],temp:[5300,4700,3900][n],power:[27,72,48][n],seconds:shots[i]?.seconds??[3,3,4][i],caption:shots[i]?.caption??(i===2?'Caratzon.com':''),note:shots[i]?.note||''}));
  all('[data-look]').forEach((b,i)=>b.classList.toggle('on',i===n));select(0)
 }
 function select(i){if(busy)return;pause();selected=i;const s=shots[i];for(const k in choices)$(k).selectedIndex=s[k];for(const k of [...Object.keys(ranges),'caption','note'])$(k).value=s[k];elapsed=start(i);sync()}
-function prompt(s){return ['Luxury jewellery commercial. Preserve exact silhouette, gemstone count, setting, colour, metal geometry and scale of the reference. No lettering, logos, new objects, people or cutaways.',...Object.entries(choices).map(([k,v])=>v[0].split('|')[1]+' '+v[s[k]+1].split('|')[1]),s.temp+' K, exposure '+s.ev+' EV, lighting contrast '+s.power+'%. Slow continuous motion, controlled reflections, realistic shadows.',s.note].join(' ')}
-function sync(){
+function prompt(s){return [describe(shots.indexOf(s)),'Luxury jewellery commercial. Preserve exact silhouette, gemstone count, setting, colour, metal geometry and scale of the reference. No lettering, logos, new objects or cutaways.',...Object.entries(choices).map(([k,v])=>v[0].split('|')[1]+' '+v[s[k]+1].split('|')[1]),s.temp+' K, exposure '+s.ev+' EV, lighting contrast '+s.power+'%. Slow continuous motion, controlled reflections, realistic shadows.',student?(mode==='guest'?'Customer jewellery photography. ':'Student jewellery design. ')+' Preserve the reference medium and original motif, never add stones or alter proportions. '+details.idea:'',s.note].join(' ')}
+function sync(){$("len").selectedIndex=({5:0,10:1,15:2,30:3})[total()]??4;
  for(const [k,v] of Object.entries(ranges))$('o'+k).value=shots[selected][k]+v[4];
  $('desc').textContent='0'+(selected+1)+'　/　'+[T('展示輪廓|Silhouette|Силуэт'),T('突出細節|Detail|Детали'),T('品牌收尾|Signature|Финал')][selected];
  $('tabs').replaceChildren();$('models').replaceChildren();
@@ -226,12 +437,14 @@ function sync(){
 function draw(t){
  const i=t<start(1)?0:t<start(2)?1:2,s=shots[i],u=.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,(t-start(i))/s.seconds)));
  let c=$('film'),[w,h]=dimensions();if(c.width!==w||c.height!==h){c.width=w;c.height=h}
- let x=c.getContext('2d');x.fillStyle=['#f4f1eb','#121613','#dec6a6','#becbd2'][s.mood];x.fillRect(0,0,w,h);
- if(photo.naturalWidth){
- const m=Math.min(w,h),scale=m/Math.max(photo.naturalWidth,photo.naturalHeight),z=[.94,1.28,1.95][s.shot]*(1+(s.move===1?u:s.move===2?1-u:0)*.16);
+ let x=c.getContext('2d');x.fillStyle=['#f4f1eb','#121613','#dec6a6','#becbd2','#e3dbcf','#b5d6dc','#d5dfc1','#dfc29e'][s.mood];x.fillRect(0,0,w,h);
+ const photo=refFilm(i);
+ if(!photo?.width){x.fillStyle='#5a554b';x.textAlign='center';x.font='26px system-ui';x.fillText(mode==='guest'?T('＋ 選取你的首飾相片|＋ Choose jewellery photos|＋ Выберите фото'):T('＋ 加入你的首飾設計圖|＋ Add your design|＋ Добавьте эскиз'),w/2,h/2,w*.9)}
+ if(photo?.width){
+ const m=Math.min(w,h),scale=photo===layer?1:m/Math.max(photo.width,photo.height),z=(photo===layer?1:[.94,1.28,1.95][s.shot])*(1+(s.move===1?u:s.move===2?1-u:0)*.16);
  let dx=([0,.19,-.19,0,0][s.focus]+(s.move===3?1:s.move===4?-1:s.move===5?.45:0)*(u-.5)*.18)*m;
  let dy=[0,0,0,.2,-.2][s.focus]*m;
- x.save();x.translate(w/2+dx,h/2+dy);x.scale(z*scale,z*scale);x.filter='brightness('+Math.pow(2,s.ev)+')';x.drawImage(photo,-photo.naturalWidth/2,-photo.naturalHeight/2);x.restore();
+ x.save();x.translate(w/2+dx,h/2+dy);x.scale(z*scale,z*scale);x.filter='brightness('+Math.pow(2,s.ev)+')';x.drawImage(photo,-photo.width/2,-photo.height/2);x.restore();
  const g=x.createRadialGradient([.5,.1,.95,.5,.5][s.light]*w,[.45,.3,.36,.55,.05][s.light]*h,0,w/2,h/2,Math.max(w,h)*.72);
  g.addColorStop(0,'rgba(255,247,220,'+s.power*.002+')');g.addColorStop(.52,'rgba(32,18,6,0)');g.addColorStop(1,'rgba(13,11,8,'+s.power*.009+')');x.fillStyle=g;x.fillRect(0,0,w,h);
  x.globalAlpha=Math.abs(s.temp-5300)/11500;x.fillStyle=s.temp<5300?'#ff9724':'#528fff';x.fillRect(0,0,w,h);x.globalAlpha=1;
@@ -241,24 +454,32 @@ function draw(t){
 }
 function pause(){running=false;cancelAnimationFrame(frame);$('play').textContent='▶'}
 function play(done){
- if(running){pause();return}
+ if(!ready())return;if(running){pause();return}
  if(elapsed>=total())elapsed=0;
  running=true;$('play').textContent='Ⅱ';let begin=performance.now()-elapsed*1000;
  function tick(now){if(!running)return;elapsed=Math.max(0,Math.min(total(),(now-begin)/1e3));draw(elapsed);if(elapsed>=total()){pause();if(done)done()}else frame=requestAnimationFrame(tick)}
  frame=requestAnimationFrame(tick)
 }
 function save(blob,name){let url=URL.createObjectURL(blob),a=el('a',{href:url,download:name});a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-function ready(){if(photo.naturalWidth&&!loading)return true;status(T('請先選相片|Choose an image first|Выберите фото'));return false}
+function ready(){if(ref(0)?.naturalWidth&&!(student?pending.size:loading))return true;status(T('請先選相片|Choose an image first|Выберите фото'));return false}
 function job(send=false){
- if(!ready())return;
- let c=el('canvas'),s=Math.min(1,1536/Math.max(photo.width,photo.height));c.width=Math.round(photo.width*s);c.height=Math.round(photo.height*s);
- let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(photo,0,0,c.width,c.height);
- const payload=JSON.stringify({version:'QILIN-1',name:source,format:$('ratio').selectedIndex,reference:c.toDataURL('image/jpeg',.95),shots:shots.map(s=>({...s,prompt:prompt(s)}))});if(send===true)return payload;save(new Blob([payload],{type:'application/json'}),'Qilin-AI.json');
+ if(!ready()||!checkFit())return;
+ const views=shots.map((s,i)=>{
+ if(wear(i))return fitImage().toDataURL('image/jpeg',.92);
+ if(student)return type?ref(i).src:artwork[i]?.src||null;
+ const p=ref(i),c=el('canvas'),r=Math.min(1,1536/Math.max(p.naturalWidth,p.naturalHeight));
+ c.width=Math.max(1,Math.round(p.naturalWidth*r));c.height=Math.max(1,Math.round(p.naturalHeight*r));
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(p,0,0,c.width,c.height);
+ return c.toDataURL('image/jpeg',.92)
+ });
+ const payload=JSON.stringify({version:'QILIN-4',sourceType:mode,name:student?details.title:source,designer:student?details.author:'',idea:student?details.idea:'',format:ix('ratio'),style:type,views,shots:shots.map((s,i)=>({...s,wear:wear(i),prompt:prompt(s)}))});
+ if(send===true)return payload;
+ save(new Blob([payload],{type:'application/json'}),'Qilin-V4.json');
  status(T('已建立製作單。將 JSON 拖到 Render.cmd 生成影片。|Drop the JSON on Render.cmd to render.|Перетащите JSON на Render.cmd.'))
 }
 let recorder,stream,abort=false;
 function lock(v){busy=v;for(let b of all('button,input,select,textarea'))b.disabled=v;$('record').disabled=false;$('record').textContent=v?T('取消匯出|Cancel|Отмена'):T('匯出相片短片|Export photo film|Экспорт слайд-шоу')}
-function record(){
+function record(){if(!busy&&!checkFit())return;
  if(busy){abort=true;pause();if(recorder.state!=='inactive')recorder.stop();return}
  if(!ready())return;pause();elapsed=0;draw(0);abort=false;
  try{
@@ -275,8 +496,8 @@ function record(){
 let seq=0,loading=false;
 async function load(src,name){
  const id=++seq;loading=true;pause();let im=new Image();im.crossOrigin='anonymous';im.src=src;
- try{await im.decode();if(id!==seq)return;if(!im.naturalWidth||im.naturalWidth*im.naturalHeight>40000000)throw Error();photo=im;source=name;$('name').textContent=name;elapsed=start(selected);status('');$('result').replaceChildren();draw(elapsed)}
- catch{if(id===seq){photo=new Image();draw(0);status(T('圖片未能載入，請換一張相。|Choose another image.|Выберите другое фото.'))}}
+ try{await im.decode();if(id!==seq||student)return;if(!im.naturalWidth||im.naturalWidth*im.naturalHeight>40000000)throw Error();photo=im;source=name;clearApproval();paintFit();$('name').textContent=name;elapsed=start(selected);status('');$('result').replaceChildren();draw(elapsed)}
+ catch{if(id===seq){photo=new Image();clearApproval();paintFit();draw(0);status(T('圖片未能載入，請換一張相。|Choose another image.|Выберите другое фото.'))}}
  finally{if(id===seq)loading=false}
 }
 function catalog(auto){
@@ -287,12 +508,18 @@ function catalog(auto){
  if(auto&&list.length&&!source&&!loading)choose();else if(!auto&&list.length===1)choose()
 }
 function choose(){let p=products.find(p=>p.sku===$('sku').value);if(p)load(p.image,p.sku+' · '+productTitle(p))}
-async function local(){
+async function local(){if(!checkFit())return;
  const key=$('pin').value.trim();if(!key){$('pin').focus();$('report').textContent=T('請先輸入配對碼|Enter the pairing code|Введите код');return}if(!ready())return;
  const url='http://127.0.0.1:11446/',headers={'X-Qilin':key};
  const btn=$('generate');btn.disabled=true;$('pin').value='';
  const report=s=>$('report').textContent=s;
+ let submitted=false;
  try{
+ const ping=await fetch(url+'status',{headers});
+ if(ping.status===403)return report(T('配對碼不符，請核對新版 Start.cmd 顯示的配對碼。|Check the pairing code.|Проверьте код.'));
+ if(!ping.ok)throw Error();
+ if((await ping.json()).status==='running')return report(T('已有任務進行中|Already rendering|Уже выполняется'));
+ submitted=true;
  let res=await fetch(url+'render',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:job(true)});
  if(res.status===403)return report(T('配對碼錯誤|Invalid code|Неверный код'));
  if(res.status===409)return report(T('已有任務進行中|Already rendering|Уже выполняется'));
@@ -304,26 +531,26 @@ async function local(){
  const st=await res.json();report(st.message||st.status);
  if(st.status!=='running')break;
  }
- }catch{report(T('連線中斷。請查看本機 Start.cmd 視窗及瀏覽器本機網絡權限，先確認任務狀態再重試。|Check Start.cmd and browser local network access before retrying.|Проверьте Start.cmd и доступ к локальной сети.'))}
+ }catch{if(!submitted)return report(T('未連上此電腦的 4090 工作室。學生可下載 AI 製作單交給老師，或直接匯出相片短片。工作室請在同一部電腦啟動新版 Start.cmd 並允許本機網絡。|No local studio. Export a photo film or send the job to your teacher.|Нет подключения. Скачайте задание для преподавателя.'));report(T('連線中斷。請查看本機 Start.cmd 視窗及瀏覽器本機網絡權限，先確認任務狀態再重試。|Check Start.cmd and browser local network access before retrying.|Проверьте Start.cmd и доступ к локальной сети.'))}
  finally{btn.disabled=false}
 }
 
 function setup(){
- ui();$('generate').onclick=local;preset(0);catalog(true);
+ ui();$('generate').onclick=local;for(const id of ['guest','own','store'])$(id).onclick=()=>switchMode(id);switchMode(mode);bindWear();
  $('sku').onchange=choose;$('art').oninput=()=>catalog(false);$('upload').onclick=()=>$('file').click();
  $('file').onchange=()=>{let f=$('file').files[0];if(!f)return;if(f.size>15000000||!['image/jpeg','image/png','image/webp'].includes(f.type))return status('JPG / PNG / WebP · max 15 MB');let url=URL.createObjectURL(f);load(url,f.name).finally(()=>URL.revokeObjectURL(url));$('file').value='';$('sku').selectedIndex=-1};
  for(let k of [...Object.keys(choices),...Object.keys(ranges),'caption','note'])$(k).oninput=()=>{pause();shots[selected][k]=choices[k]?$(k).selectedIndex:ranges[k]?+$(k).value:$(k).value;elapsed=start(selected);sync()};
  all('[data-look]').forEach(b=>b.onclick=()=>preset(+b.dataset.look));
- $('ratio').onchange=()=>draw(elapsed);$('seek').oninput=()=>{pause();draw(elapsed=+$('seek').value)};
+ $('ratio').onchange=()=>{clearApproval();paintFit();draw(elapsed)};$('seek').oninput=()=>{pause();draw(elapsed=+$('seek').value)};
  $('play').onclick=()=>play();$('job').onclick=job;$('record').onclick=record;
- $('cover').onclick=()=>{if(ready())$('film').toBlob(b=>save(b,'Caratzon-cover.jpg'),'image/jpeg',.96)};
+ $('cover').onclick=()=>{if(ready()&&checkFit())$('film').toBlob(b=>save(b,'Caratzon-cover.jpg'),'image/jpeg',.96)};
 }
 let initialized=false,count=-1,language='';
 function update(){
- host.hidden=!document.querySelector('#fn a.on[href="#6"]');
+ const previous=firstPage;firstPage=!!document.querySelector('#fn a.on[href="#1"]');host.hidden=!firstPage&&!document.querySelector('#fn a.on[href="#6"]');
  if(host.hidden){if(initialized&&running){if(busy)record();else pause()}return}
- if(!initialized||(!busy&&language!==document.documentElement.lang)){if(initialized)pause();language=document.documentElement.lang;initialized=true;setup();count=products.length}
- if(count!==products.length&&!busy){count=products.length;catalog(true)}
+ if(firstPage&&busy)record();if(!initialized||(!busy&&language!==document.documentElement.lang)){if(initialized)pause();language=document.documentElement.lang;initialized=true;setup();count=products.length}
+ pageMode();if(!student&&count!==products.length&&!busy){count=products.length;catalog(true)}
 }
 new MutationObserver(update).observe(document.getElementById('fn'),{childList:true});update();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy)record()})
