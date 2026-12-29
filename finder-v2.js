@@ -1003,3 +1003,61 @@ function show(){
 new MutationObserver(show).observe(document.getElementById('fn'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 new MutationObserver(show).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});show()
 })();
+;(()=>{
+const $=k=>document.getElementById(k),preview=!!$('sample12'),bar=$('fTop'),foot=document.querySelector('footer'),orders=[];
+const mail=($('cz-oem-enquiry-form')?.action||'').split('/').pop();
+const t=s=>s.split('|')[{zh:0,en:1,ru:2}[document.documentElement.lang.slice(0,2)]??1];
+const btn=(id,label)=>'<button type="button" data-cz12="'+id+'">'+t(label)+'</button>';
+const style=document.createElement('style');style.textContent=`
+body #fTop{background:#201c19!important;padding:0!important;letter-spacing:.2px}#fTop .top12,#end12 .inside{width:min(1280px,94%);margin:auto}
+.top12{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:40px;font:13px system-ui;color:#faf3e7}
+.top12 div{display:flex;align-items:center;justify-content:center}.top12 div:last-child{justify-content:flex-end;gap:18px}
+body .top12 button,#end12 button,#pop12 button{cursor:pointer;display:inline-block;background:none;border:none;color:inherit;font:inherit;padding:6px 0;min-height:0;letter-spacing:inherit;text-transform:none;width:auto;border-radius:0}
+body .top12 button:hover,#end12 button:hover{color:#efd09e;text-decoration:underline}
+.top12 div:first-of-type button+button:before{content:'│';color:#827369;padding:0 20px}
+#end12{background:#201c19;color:#d8d1c9;font:14px/1.65 system-ui;text-align:left;padding:48px 0 20px}
+#end12 .cols{display:grid;grid-template-columns:1.45fr 1fr 1fr .75fr;gap:24px}#end12 .cols button{display:block;text-align:left}
+#end12 b,#end12 h4{font:600 15px system-ui;color:#fff8ef;display:block;margin:0 0 16px}
+#end12 .base{display:flex;justify-content:space-between;align-items:center;border-block:1px solid #49413c;margin:28px 0 14px;padding:30px 0;gap:20px}
+#end12 .brand12{font:32px Georgia;color:#fffaf3;letter-spacing:2px}
+#end12 .signup{display:flex;border-bottom:1px solid #c0a784;gap:10px}#end12 input{background:none;color:white;font:14px system-ui;border:0;min-width:0;flex:1;padding:10px 0;width:210px}
+#end12 small{color:#c7b8a6;font:12px/1.6 system-ui}#end12 .signup button{font-size:22px}
+#end12 .legal{display:flex;align-items:center;justify-content:space-between;gap:10px}
+footer.cz12old{background:#201c19!important;color:#d8d1c9!important;padding:0 3% 20px!important;text-align:center!important;margin:0!important;font:12px system-ui!important}
+footer.cz12old>*{color:inherit!important;margin:0!important}footer.cz12old .footerbrand,footer.cz12old [data-t=footer],footer.cz12old>.cz-enquiry-button{display:none!important}
+#pop12{width:min(92%,470px);max-height:85vh;border:none;border-radius:16px;background:#fffaf3;color:#243b31;padding:26px;position:fixed;inset:0;margin:auto;text-align:left;font:15px/1.65 system-ui}
+#pop12::backdrop{background:#15100f99}#pop12 h2{margin:10px 0 18px;font:25px Georgia}#pop12 button{padding:10px 12px;color:white;background:#204136;border-radius:8px}#pop12 button.close12{float:right;padding:0 10px;background:none;color:#332b20;font-size:23px}#pop12 img{max-width:220px;display:block;margin:10px auto}#pop12 p{overflow-wrap:anywhere;margin:12px 0}
+@media(max-width:1080px){.top12{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:3px 0}.top12 div:first-of-type button+button:before{padding:0 8px}}
+@media(max-width:760px){.top12{font-size:11px;justify-content:center}.top12 div{flex-wrap:wrap}.top12 div:last-child{width:100%;justify-content:center;border-top:1px solid #ffffff26}#end12 .cols{grid-template-columns:1fr 1fr;gap:26px 12px}#end12 .base{align-items:start;flex-direction:column}#end12{font-size:13px}#end12 .base form{width:100%}#end12 .brand12{font-size:26px}}
+`;document.head.append(style);
+const end=document.createElement('div'),pop=document.createElement('dialog');end.id='end12';pop.id='pop12';foot.before(end);foot.classList.add('cz12old');document.body.append(pop);
+const ord='我的訂單|My orders|Мои заказы',enq='詢價紀錄|My enquiries|Мои запросы',sample='樣品查詢|Request samples|Запрос образцов',ship='運費查詢|Shipping enquiry|Стоимость доставки',mix='混搭滿 30 件享批發價|Mix 30+ for wholesale prices|Оптовые цены от 30 шт.';
+function top(){bar.innerHTML='<div class="top12"><span></span><div>'+btn('7',mix)+btn('sample',sample)+btn('ship',ship)+'</div><div>'+btn('orders','▤ '+t(ord)+'|▤ '+t(ord)+'|▤ '+t(ord))+btn('inbox',enq)+'</div></div>'}
+function bottom(){
+const col=(title,list)=>'<div><h4>'+t(title)+'</h4>'+list.map(([k,s])=>btn(k,s)).join('')+'</div>';
+end.innerHTML='<div class="inside"><div class="cols">'+col('聯絡我們|Contact us|Контакты',[['contact','聯絡客服|Customer service|Связаться с нами'],['wechat','WeChat|WeChat|WeChat'],['whatsapp','WhatsApp|WhatsApp|WhatsApp'],['oem','OEM / ODM 訂製|OEM / ODM|OEM / ODM']])+col('關於我們|About us|О нас',[['about','品牌介紹|Our story|О бренде'],['1','星圖計劃|Designer Galaxy|Дизайн'],['4','電鍍加工|Plating|Покрытия'],['5','品牌孵化|Brand studio|Студия бренда'],['6','麒麟印象|Qilin Studio|Видеостудия']])+col('幫助中心|Help centre|Помощь',[['faq','常見問題|FAQ|Вопросы и ответы'],['how','訂購指南|How to order|Как заказать'],['orders',ord],['inbox',enq],['7','全部商品|All products|Все товары']])+col('網站語言|Language|Язык',[['zh','中文|中文|中文'],['en','English|English|English'],['ru','Русский|Русский|Русский']])+'</div><div class="base"><div class="brand12">Caratzon.com</div><form><b>'+t('訂閱新品資訊|New arrivals by email|Новости коллекций')+'</b><div class="signup"><input required type="email" aria-label="Email" placeholder="Email"><button aria-label="Email">→</button></div><small>'+t('開啟電郵程式發送訂閱申請|Send a request in your mail app|Заявка через почтовое приложение')+'</small></form></div><div class="legal"><small>© '+new Date().getFullYear()+' Caratzon.com</small>'+btn('top','返回頂部 ↑|Back to top ↑|Наверх ↑')+'</div></div>';
+end.querySelector('form').onsubmit=e=>{e.preventDefault();email('Newsletter signup request',e.target.querySelector('input').value)}
+}
+function email(title,body){if(preview||!mail?.includes('@'))return modal(title,t('預覽版不會發送電郵。|Preview only. No email sent.|Демо без отправки.'));location.href='mailto:'+mail+'?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(body)}
+function modal(title,copy,extra=''){pop.innerHTML='<button type="button" class="close12" aria-label="Close">×</button><h2></h2><p style="white-space:pre-line"></p>'+extra;pop.querySelector('h2').textContent=title;pop.querySelector('p').textContent=copy;pop.querySelector('button').onclick=()=>pop.close();if(!pop.open)pop.showModal()}
+const contact=()=>btn('contact','電郵查詢|Email us|Написать');
+function action(e){
+ const k=e.target.closest('[data-cz12]')?.dataset.cz12;if(!k)return;
+ if(pop.open)pop.close();
+ if(k==='top')return window.scrollTo({top:0,behavior:'smooth'});
+ if(['zh','en','ru'].includes(k)){if(preview)document.documentElement.lang=k;else{$('langBtn').value=k;$('langBtn').dispatchEvent(new Event('change',{bubbles:true}))}return}
+ if(k==='faq')return modal(t('常見問題|FAQ|Вопросы'),t('如何享批發價？\n不同款式混搭滿 30 件。\n\n如何申請樣品？\n提供商品編號及數量，客服會確認費用。\n\n運費點計？\n請提供目的地及數量查詢。|Wholesale prices? Mix 30+ pieces.\n\nSamples? Send SKUs and quantities for a quote.\n\nShipping? Send destination and quantities.|Опт от 30 изделий разных моделей.\n\nДля образцов укажите артикулы и количество.\n\nДля расчёта доставки укажите адрес и количество.'),contact());
+ if(preview)return modal('Caratzon.com',t('版面示範。完整功能請使用網站更新版。|Layout preview. Use the website for this feature.|Демо. Функция доступна на сайте.'));
+ if(k==='orders')return modal(t(ord),t('只列出今次登入期間在此頁收到嘅訂單編號。查詢舊單請電郵客服。|Only order references received on this page during this session. Email us for older orders.|Номера заказов за текущий сеанс на странице. По прошлым заказам напишите нам.')+'\n\n'+(orders.join('\n')||'—'),btn('old','查詢訂單|Order enquiry|Уточнить заказ'));
+ if(k==='inbox'){const b=foot.querySelector('.cz-enquiry-button');if(b)return b.click();return modal(t(enq),t('詢價服務暫未載入。|Enquiry service not loaded.|Сервис ещё не загружен.'),contact())}
+ if(k==='wechat'||k==='whatsapp'){modal(k==='wechat'?'WeChat':'WhatsApp','',contact());const im=new Image();im.alt='QR';im.onerror=()=>{im.remove();pop.querySelector('p').textContent=t('二維碼未能載入，請用電郵查詢。|QR unavailable. Please email us.|QR недоступен. Напишите нам.')};im.src='caratzon-'+k+'-qr.png';pop.append(im);return}
+ if(k==='oem'){if($('cz-oem-enquiry-wrap').hidden)$('cz-oem-open-form').click();return $('cz-oem-enquiry-wrap').scrollIntoView()}
+ if(k==='about'||k==='how'){location.hash=k==='about'?'about-showroom':'storeHow';return $(location.hash.slice(1))?.scrollIntoView()}
+ if(/^[1-7]$/.test(k))return document.querySelector('#fn a[href="#'+k+'"]')?.click()
+ email({old:'Order enquiry',sample:t(sample),ship:t(ship)}[k]||'Caratzon.com',k==='old'?t('訂單編號：|Order ID: |Номер заказа: '):k==='contact'?'':t('商品編號：\n數量：\n目的地：|SKU: \nQuantity: \nDestination: |Артикул: \nКоличество: \nАдрес: '))
+}
+for(const n of [bar,end,pop])n.addEventListener('click',action);
+window.addEventListener('caratzon:auth',e=>{if(!e.detail?.signedIn)orders.length=0});
+new MutationObserver(()=>{const id=document.querySelector('#cz-order-confirmation .czoc-id')?.textContent.trim();if(id&&!orders.includes(id))orders.unshift(id)}).observe(document.body,{childList:true});
+new MutationObserver(top).observe($('fn'),{childList:true});new MutationObserver(()=>{top();bottom()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});top();bottom();
+})();
