@@ -102,27 +102,57 @@ function showOrderConfirmation(orderId){
  q('.czoc-done').focus({preventScroll:true});
 }
 
+let ordering=false;
 checkout.onsubmit=async e=>{
  e.preventDefault();e.stopImmediatePropagation();
  if(!current){open();$('submitMsg').textContent=tr('locked');return}
  if(!client){$('submitMsg').textContent=tr('unconfigured');return}
- if(!checkout.reportValidity())return;
+ if(ordering||!checkout.reportValidity())return;
+ ordering=true;submitButton.disabled=true;
+ try{
  const session=(await client.auth.getSession()).data.session;
- if(!session){current=null;paint();open();return}
+ if(!session?.user||session.user.id!==current?.id){current=null;paint();open();return}
  if(typeof products==='undefined'||!Array.isArray(products)){$('submitMsg').textContent=tr('backend');return}
  const lines=products.filter(p=>cart[p.sku]>0).map(p=>({sku:p.sku,quantity:cart[p.sku]}));if(!lines.length)return;
  const f=checkout.elements;
  const payload={items:lines,name:f.customer_name.value.trim(),contact:f.contact.value.trim(),notes:f.notes.value.trim(),shipping:{country:f.shipping_country.value,city:f.shipping_city.value,region:f.shipping_region.value,address:f.shipping_address.value,postal:f.shipping_postal.value}};
- try{$('submitMsg').textContent='...';const {data,error}=await client.functions.invoke('place-order',{body:payload});if(error)throw error;if(!data?.success)throw Error(data?.error||'Order not accepted');const confirmedId=data.order_id??data.id;$('submitMsg').textContent=tr('orderok')+(confirmedId!=null?' #'+confirmedId:'');$('submitMsg').style.color='#38734e';cart={};saveCart();checkout.reset();try{if(typeof showCart==='function')showCart(false);showOrderConfirmation(confirmedId)}catch(uiError){console.warn('Order accepted; confirmation dialog could not open',uiError)}}
- catch(err){$('submitMsg').textContent=tr('backend')+' '+(err?.message||'');$('submitMsg').style.color='#a44738'}
+ $('submitMsg').textContent='...';const {data,error}=await client.functions.invoke('place-order',{body:payload});if(error)throw error;if(!data?.success)throw Error(data?.error||'Order not accepted');const confirmedId=data.order_id??data.id;$('submitMsg').textContent=tr('orderok')+(confirmedId!=null?' #'+confirmedId:'');$('submitMsg').style.color='#38734e';for(const line of lines){const n=(cart[line.sku]||0)-line.quantity;if(n>0)cart[line.sku]=n;else delete cart[line.sku]}try{saveCart();checkout.reset();if(typeof showCart==='function')showCart(false);showOrderConfirmation(confirmedId)}catch(uiError){console.warn('Order accepted; confirmation dialog could not open',uiError)}}
+ catch(err){$('submitMsg').textContent=tr('backend')+' '+({zh:'未确认收单，请先联系客户服务核对，避免重复提交。',en:'Receipt unconfirmed. Check with support before retrying.',ru:'Заказ не подтверждён. Перед повтором уточните у поддержки.'})[language()];$('submitMsg').style.color='#a44738'}
+ finally{ordering=false;unlockWhenReady()}
 };
 // Older app.js periodically disables button based on cart content. Preserve hard lock until backend and sign-in configured.
-const unlockWhenReady=()=>{const backendReady=!!client&&!!current;if(submitButton)submitButton.disabled=!backendReady||!products.some(p=>cart[p.sku]>0)};
-const obs=new MutationObserver(()=>{if(submitButton&&!client&& !submitButton.disabled)submitButton.disabled=true});if(submitButton)obs.observe(submitButton,{attributes:true,attributeFilter:['disabled']});
+const unlockWhenReady=()=>{const backendReady=!!client&&!!current;if(submitButton)submitButton.disabled=ordering||!backendReady||!products.some(p=>cart[p.sku]>0)};
+const obs=new MutationObserver(()=>{if(submitButton&&(ordering||!client)&& !submitButton.disabled)submitButton.disabled=true});if(submitButton)obs.observe(submitButton,{attributes:true,attributeFilter:['disabled']});
 $('cartItems')&&new MutationObserver(()=>{if(client)unlockWhenReady()}).observe($('cartItems'),{childList:true,subtree:false});
 // Allow signed-in checkout only when auth configured and signed in; backend still authenticates request.
 if(client){client.auth.onAuthStateChange((event,session)=>{current=session?.user||null;if(event==='PASSWORD_RECOVERY'){mode='recovery';open('recovery')}paint();unlockWhenReady()});client.auth.getUser().then(({data,error})=>{current=error?null:data.user;paint();unlockWhenReady()}).catch(()=>{current=null;paint()});}
 window.initProductEnquiries?.(client, () => open());
 $('langBtn')?.addEventListener('change',()=>setTimeout(paint,0));
 paint();
+})();
+
+(()=>{
+const t=(z,e,r)=>document.documentElement.lang.startsWith('zh')?z:document.documentElement.lang.startsWith('ru')?r:e;
+const f=document.getElementById('cz-oem-enquiry-form'),send=document.getElementById('cz-oem-send');
+if(f&&send){
+ f.target='_blank';f.rel='noopener';
+ const id=document.createElement('input');id.type='hidden';id.name='request_reference';f.append(id);
+ const copy=document.createElement('button'),note=document.createElement('p');
+ copy.type='button';copy.style.cssText='padding:12px 18px;border:1px solid #baaa90;border-radius:6px;cursor:pointer;background:white;color:#193e35;margin:10px 0';
+ note.setAttribute('role','status');send.after(copy,note);
+ const sub=f.elements._subject,original=sub.value,source=f.elements.source,src=source.value,body=f.elements.message;
+ let last='',busy=false;
+ function sync(){
+  const visit=/^(工坊到访意向|Workshop request|Визит) · /m.test(body.value);
+  const stamp=JSON.stringify([...new FormData(f)].filter(([k])=>!k.startsWith('_')&&!['request_reference','source'].includes(k)).map(([k,v])=>[k,typeof v==='string'?v:[v.name,v.size,v.lastModified]]));
+  if(last!==stamp){last=stamp;id.value=(visit?'WS-':'CZ-')+crypto.randomUUID().slice(0,12).toUpperCase()}
+  sub.value=(/\bTEST\b/i.test(f.elements.namedItem('name').value)?'TEST · ':'')+(visit?'Caratzon.com · Workshop':original)+' · '+id.value;
+  source.value=visit?'02 Workshop':src;
+  copy.textContent=t('下载申请副本 TXT','Download request TXT','Скачать заявку TXT');
+  note.textContent=id.value+' · '+t('请在新页面完成验证。收到工作人员确认后才算预约成功。','Complete verification in the new tab. Wait for staff confirmation.','Завершите проверку в новой вкладке и дождитесь подтверждения.');
+ }
+ copy.onclick=()=>{sync();const lines=[sub.value,...[...new FormData(f)].filter(([k,v])=>!k.startsWith('_')&&(typeof v==='string'?v:v.name)).map(([k,v])=>k+' — '+(typeof v==='string'?v:v.name))];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/plain;charset=utf-8'}));a.download=id.value+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+ f.addEventListener('change',sync);body.addEventListener('input',sync);new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});sync();
+ f.addEventListener('submit',e=>{if(e.defaultPrevented)return;if(busy){e.preventDefault();return}sync();busy=true;send.disabled=true;setTimeout(()=>{busy=false;send.disabled=false},15000)});
+}
 })();
