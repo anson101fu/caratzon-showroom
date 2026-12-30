@@ -603,7 +603,7 @@ const host=document.createElement('div'),root=host.attachShadow({mode:'open'}),$
 document.getElementById('fs').before(host);
 let firstPage=false,language='',artwork=[null,null,null],details={title:'',idea:'',author:''},pending=new Set(),index=0,undo=[],redo=[],pen=null;
 function save(b,name){const url=URL.createObjectURL(b);el('a',{href:url,download:name}).click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-let angles=[true,false,false,false,false,false],spec=[0,0,0,0],measure='',entries=[],ticket=0;
+let angles=[true,false,false,false,false,false],spec=[0,0,5,0],measure='',entries=[],ticket=0;
 const options=[
 ['首飾|Piece|Изделие','戒指|Ring|Кольцо','耳環|Earrings|Серьги','吊墜|Pendant|Кулон','手鏈|Bracelet|Браслет','胸針|Brooch|Брошь','頸鏈|Necklace|Колье'],
 ['風格|Style|Стиль','極簡|Minimal|Минимализм','自然|Organic|Природа','復古|Vintage|Винтаж','未來|Futurist|Футуризм','東方|Eastern|Восток'],
@@ -635,7 +635,7 @@ function contest(){
  <input id="openG" type="file" accept=".json" hidden>
  <div class="grid">${options.map((a,i)=>'<label>'+L(a[0])+'<select id="spec'+i+'">'+a.slice(1).map(e=>'<option>'+L(e)+'</option>').join('')+'</select></label>').join('')}</div>
  <label>${L('尺寸及結構（選填）|Dimensions and construction|Размеры и конструкция')}<input id="measure" maxlength="100" placeholder="HK 8 · 2 mm"></label>
- <details><summary>${L('設計指令草稿 · AI 尚未接駁|Design brief · AI offline|Задание · ИИ не подключён')}</summary><p id="brief"></p><button id="downloadB">${L('下載指令 TXT|Export TXT|Скачать TXT')}</button></details><p id="openMsg" role="status"></p>`;
+ <details><summary>${L('設計指令草稿|Design brief|Задание')}</summary><p id="brief"></p><button id="downloadB">${L('下載指令 TXT|Export TXT|Скачать TXT')}</button></details><p id="openMsg" role="status"></p>`;
  end.innerHTML=`<hr><h3>${L('我的作品 · 投稿準備|My work · entry kit|Моя работа')}</h3>
  <p>${L('作品只留在此頁。離開前請下載草稿，可稍後重新開啟。參賽檔需自行交給主辦方，網站不會自動投稿。|Download drafts before leaving. Deliver entries to the organiser manually. No online submission.|Сохраните черновик перед выходом. Передайте файл организатору самостоятельно.')}</p>
  <label><input type="checkbox" id="rights"> ${L('我確認有權提交作品，並已按主辦方要求取得同意。|I have permission to enter this work.|У меня есть разрешение на участие.')}</label>
@@ -647,7 +647,7 @@ function contest(){
  more.innerHTML=fields13.map((v,i)=>'<label>'+T(v)+(i?'<input maxlength="100"':'<textarea rows="4" maxlength="1000"')+' id="ext'+i+'">'+(i?'':'</textarea>')+'</label>').join('');
  $('author').parentElement.after(more);
  const extras=()=>fields13.forEach((v,i)=>{$('ext'+i).value=extra[i]||'';$('ext'+i).oninput=()=>extra[i]=$('ext'+i).value.trim()});extras();
- const note13=el('input',{placeholder:T('其他材質、顏色或琺瑯色號|Custom finish or colour|Материал или цвет'),maxLength:90});$('spec2').after(note13);note13.oninput=()=>{extra[4]=note13.value;brief()};const stones=el('div');$('spec3').parentElement.after(stones);$('spec3').parentElement.hidden=true;
+ const note13=el('input',{placeholder:T('其他材質、顏色或琺瑯色號|Custom finish or colour|Материал или цвет'),maxLength:90});$('spec2').after(note13);note13.oninput=()=>{extra[4]=note13.value;brief()};const stones=el('div',{id:'stones19'});$('spec3').parentElement.after(stones);$('spec3').parentElement.hidden=true;
  function gems(){stones.innerHTML='<b>'+T('配石（可多選）|Stones (multiple)|Камни')+'</b><div class="row"></div>';options[3].slice(1).forEach((v,i)=>{const b=el('button',{textContent:T(v)}),on=(extra.gems||[spec[3]]).includes(i);b.style.background=on?'#173d33':'white';b.style.color=on?'white':'#173d33';b.setAttribute('aria-pressed',String(on));b.onclick=()=>{let a=(extra.gems||[spec[3]]).filter(n=>n&&n!==i);if(i&&!on)a.push(i);extra.gems=i&&a.length?a:[0];spec[3]=extra.gems[0];gems();brief()};stones.firstChild.nextSibling.append(b)})}
  const brief=()=>{$('brief').textContent=options.map((o,i)=>i===3?(extra.gems||[spec[3]]).map(n=>L(o[n+1])).join(' + '):L(o[spec[i]+1])).join(' · ')+' '+(extra[4]||'')+'\n'+measure+'\n'+details.title+' '+details.idea+'\n'+Array.from($('outputs').querySelectorAll('label')).filter((v,i)=>angles[i]).map(v=>v.textContent).join(' / ')+'\n'+L('保持比例、石數及扣位一致。|Preserve proportions, stone count and closures.|Сохранить пропорции, камни и застёжки.')};
  const fill=()=>{note13.value=extra[4]||'';extras();gems();spec.forEach((v,i)=>$('spec'+i).selectedIndex=v);$('measure').value=measure;brief()};
@@ -741,13 +741,22 @@ function mesh({n,mask},depth){
  }
  return out.join('\n')
 }
+function tint18(p,w,k){
+ if(k===5||k===7)return;
+ const palette=[[.06,.1,.19],[.62,.28,-.38],[.55,.03,-.12],[.62,.28,-.38],[.28,.28,.28],[],[-.48,.24,.14]];
+ for(let i=0;i<p.length;i+=4){
+ const y=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2],a=y*(255-y)/255;
+ const tone=palette[k===3&&(i/4)%w<w/2?0:k];
+ for(let j=0;j<3;j++)p[i+j]=y+tone[j]*a;
+ }
+}
 function metal(){
  const panel=el('div',{id:'metal'});$('student').insertBefore(panel,$('galaxy'));
  panel.innerHTML=`<style>#metal{background:#f6f4ed;border-radius:14px;padding:16px;margin-bottom:18px}#metal button{font-weight:600}#metal .primary{width:100%}#metal p{font-size:13px}#metal output{float:right}#metal #proof{margin:12px 0}#metal #goFilm{background:#18382e;color:white}#metal #err{color:#a54420}</style>
  <small>01　 /　 ${T('匯入設計|INPUT|ЭСКИЗ')}</small><button class="primary" id="sourceBtn">${T('＋ 上傳圖片或手稿|Upload a photo or sketch|Загрузить рисунок')}</button>
  <p>${T('用白底單件圖或深色線稿。亦可直接在畫布繪圖。|Use a single object on white, or draw on the canvas.|Загрузите изделие на белом фоне или нарисуйте эскиз.')}</p>
  <small>STUDIO　 /　 ${T('選擇成品|OUTPUT|РЕЗУЛЬТАТ')}</small>
- <div class="grid"><button id="two" class="active">${T('首飾效果圖|Metal render|Изображение')}</button><button id="three">${T('3D 浮雕模型|3D relief|3D-рельеф')}</button></div>
+ <div class="grid"><button id="two" class="active">${T('保留細節調色|Photo colour|Цвет фото')}</button><button id="three">${T('3D 浮雕模型|3D relief|3D-рельеф')}</button></div>
  <div id="finish"></div>
  <label>${T('輪廓範圍|Outline threshold|Порог контура')}<output id="threshold"></output><input type="range" min="60" max="254" value="225" id="level"></label>
  <div id="depthUI" hidden><label>${T('厚度（相對值）|Relative thickness|Толщина')}<output id="thick"></output><input type="range" min="1" max="26" value="9" id="depth"></label><label>${T('左右旋轉|Rotate|Поворот')}<output id="rot"></output><input type="range" min="-80" max="80" value="35" id="yaw"></label></div>
@@ -756,15 +765,71 @@ function metal(){
  <div class="row"><button id="getPic">↓ PNG</button><button id="getObj">↓ OBJ</button><button id="finalize">${T('儲存至定稿|Keep final|Сохранить итог')}</button></div>
  <button class="primary" id="goFilm">${T('確認成品，帶到 06 製作影片 →|Use this image in 06 →|Передать изображение в 06 →')}</button><p>${T('只傳送目前效果圖或模型視角截圖，原稿留在 01。|Only this view is sent. Your source stays in 01.|В 06 передаётся только этот вид.')}</p></div>`;
  $('finish').append($('spec2').parentElement);
+ const ai=el('section',{id:'ideas19'});
+ $('student').insertBefore(ai,panel);
+
+ ai.innerHTML=`<style>#ideas19{padding:21px;border:1px solid #dcd7ca;border-radius:16px;margin-bottom:16px;background:linear-gradient(140deg,#f9f6ec,#fff)}#ideas19 h2{font:normal 24px Georgia,serif;color:#193e35;margin:8px 0}#ideas19 small{letter-spacing:2px;color:#946d39}#ideas19 textarea{width:100%;margin:12px 0 6px;min-height:84px}#ideas19 .p19{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}#ideas19 .p19 button{border-radius:24px;padding:6px 13px;font-size:13px}#ideas19 .g19{width:100%;background:#173d33;color:white;padding:13px;margin:8px 0}#ideas19 p{font-size:13px;line-height:1.55}#ideas19 img{width:100%;border-radius:12px}#ideas19 [hidden]{display:none!important}</style>
+ <small>01　 /　 TEXT TO JEWELLERY</small><h2>${T('文字生成首飾|Design from words|Украшение по описанию')}</h2>
+ <p>${T('寫低一個主題，唔使畫圖。下方可以揀款式、風格同配石。|Start with a motif. No drawing needed.|Введите тему без эскиза.')}</p>
+ <textarea aria-label="Design idea" id="motif19" rows="3" maxlength="200" placeholder="${T('例如：花海、心心，或者兩朵互相依偎的玫瑰|A sea of flowers, or two interlocking hearts|Например, два сердца')}"></textarea>
+ <div class="p19" id="themes19"></div><div class="grid" id="spec19"></div>
+ <label>${T('配對碼 · 只在 4090 主機使用|Pairing code · workstation only|Код рабочей станции')}<input type="password" id="key19" autocomplete="off" placeholder="Start.cmd"></label>
+ <button class="g19" id="gen19">${T('生成一款首飾|Generate design|Создать украшение')}</button>
+ <div id="status19" role="status"></div>
+ <div hidden id="result19"><img id="pic19" alt="AI jewellery"><div class="row"><button id="keep19">↓ PNG</button><button id="load19">${T('放入定稿|Use as final|В проект')}</button><button id="film19">${T('帶到 06 →|Open in 06 →|В 06 →')}</button></div></div>
+ <p>${T('直接生成需在公司 4090 啟動新版 Start.cmd。其他電腦請下載製作單，交到公司共享 Inbox。原色未有參考圖時採用銀色。|Direct generation requires Start.cmd on this PC. Else export to the shared Inbox. Original defaults to silver.|Запустите Start.cmd на этом ПК или отправьте задание в Inbox. По умолчанию серебро.')}</p>
+ <button id="job19">${T('下載文字製作單|Download design job|Скачать задание')}</button>`;
+ for(const v of ['花海|Sea of flowers|Море цветов','心心|Interlocking hearts|Два сердца','蝴蝶|Butterfly|Бабочка','星空|Starry sky|Звёзды','海浪|Ocean waves|Волны','櫻花|Cherry blossoms|Сакура']){
+ const b=el('button',{textContent:T(v)});b.onclick=()=>{$('motif19').value=T(v);sync19()};$('themes19').append(b)}
+ const prompt19=$('motif19'),report19=$('status19');
+ prompt19.value=details.idea||'';
+ function sync19(){$('idea').value=prompt19.value;$('idea').dispatchEvent(new Event('input',{bubbles:true}))}
+ prompt19.oninput=sync19;
+ $('idea').addEventListener('input',()=>{prompt19.value=$('idea').value});
+ for(const i of [0,1,2])$('spec19').append($('spec'+i).parentElement);
+ $('spec19').after($('stones19'));
+ const en=(i,j)=>options[i][j+1].split('|')[1];
+ function job19(){
+ const idea=prompt19.value.trim();if(!idea){report19.textContent=T('請先輸入主題。|Enter a theme.|Введите тему.');prompt19.focus();return}
+ return {version:'GALAXY-TEXT-1',idea,piece:en(0,spec[0]),style:en(1,spec[1]),metal:(spec[2]===5?'polished silver':en(2,spec[2]))+' '+(extra[4]||'').slice(0,90),stone:(extra.gems||[spec[3]]).map(v=>en(3,v)).join(', ')}
+ }
+ $('job19').onclick=()=>{const d=job19();if(d)save(new Blob([JSON.stringify(d)],{type:'application/json'}),'Galaxy-'+Date.now()+'.json')};
+ let chosen19;
+ $('gen19').onclick=async()=>{
+ const d=job19();if(!d)return;
+ const key=$('key19').value.trim();if(!key||location.protocol==='file:'){report19.textContent=T('請在 4090 開啟 Start.cmd 自動彈出的工作室並輸入配對碼，或下載文字製作單。|Open the studio via Start.cmd and enter the code or export a job.|Введите код в окне Start.cmd или скачайте задание.');return}
+ $('gen19').disabled=true;report19.textContent=T('正在生成，請保留此頁…|Generating…|Создание…');
+ try{
+ const res=await fetch('http://127.0.0.1:11446/design',{method:'POST',headers:{'Content-Type':'application/json','X-Qilin':key},body:JSON.stringify(d)});
+ const data=await res.json();
+ if(!res.ok||!data.image?.startsWith('data:image/png;base64,')){report19.textContent=res.status===409?'工作站忙碌，請稍後再試。':res.status===403?'請核對新版 Start.cmd 配對碼。':data.message||'請檢查 Check.cmd';return}
+ const img=new Image();img.src=data.image;await img.decode();chosen19=img;$('pic19').src=img.src;$('result19').hidden=false;
+ report19.textContent=d.idea+' · '+d.piece;$('gen19').textContent=T('再生成一款|Generate another|Ещё вариант');
+ }catch{report19.textContent=T('未收到圖片。請檢查 4090 工作站或下載製作單。|Check the workstation or download the job.|Проверьте станцию.')}
+ finally{$('gen19').disabled=false}
+ };
+ $('load19').onclick=()=>{if(!chosen19||artwork[2]&&!confirm(T('取代定稿？|Replace final?|Заменить?')))return;artwork[2]=chosen19;refreshPics(2)};
+ $('keep19').onclick=()=>{if(chosen19)el('a',{href:chosen19.src,download:'Galaxy-'+Date.now()+'.png'}).click()};
+ $('film19').onclick=()=>{if(chosen19){const c=el('canvas',{width:1024,height:1024});c.getContext('2d').drawImage(chosen19,0,0);const im=new Image();im.onload=()=>toFilm(im,{...details});im.src=c.toDataURL('image/jpeg',.96)}};
+
  let three=false,m=null;
  const msg=t=>$('err').textContent=t;
  const invalidate=()=>{$('done').hidden=true;m=null;msg('')};
- function choose(flag){three=flag;invalidate();$('two').classList.toggle('active',!flag);$('three').classList.toggle('active',flag);$('depthUI').hidden=$('getObj').hidden=!flag;
- $('make').textContent=flag?T('建立 3D 浮雕|Build relief|Создать рельеф'):T('生成首飾效果圖|Render jewellery|Создать изображение');
- $('explain').textContent=flag?T('依照輪廓加厚，適合吊墜、胸針概念。無法還原背面或戒圈，不能直接打版。|Silhouette extrusion for pendants. No inferred back or ring geometry. Concept only.|Экструзия контура, не производственная модель.'):T('本機金屬明暗模擬，保留原輪廓。下方設計指令供後續 AI 使用。|Local metal shading. The brief is for future AI use.|Имитация блеска металла. Задание для будущего ИИ.')}
+ function choose(flag){$('level').parentElement.hidden=!flag;three=flag;invalidate();$('two').classList.toggle('active',!flag);$('three').classList.toggle('active',flag);$('depthUI').hidden=$('getObj').hidden=!flag;
+ $('make').textContent=flag?T('建立 3D 浮雕|Build relief|Создать рельеф'):T('預覽原圖及調色|Preview photo|Просмотр фото');
+ $('explain').textContent=flag?T('依照輪廓加厚，適合吊墜、胸針概念。無法還原背面或戒圈，不能直接打版。|Silhouette extrusion for pendants. No inferred back or ring geometry. Concept only.|Экструзия контура, не производственная модель.'):T('原色保留畫布細節。其他色調會影響全圖，包括寶石。這是本機調色，無法補回缺失細節或將手稿變成實物。|Original preserves the canvas. Tint affects stones too. No AI reconstruction.|Оригинал сохраняет детали. Тонировка затрагивает и камни. Без ИИ.')}
  $('two').onclick=()=>choose(false);$('three').onclick=()=>choose(true);$('sourceBtn').onclick=()=>$('image').click();
  function render(){
- if(!m)return;const {n,d,mask,p}=m,a=three?+$('yaw').value*Math.PI/180:0,co=Math.cos(a),sn=Math.sin(a),depth=+$('depth').value;
+ if(!m)return;
+ if(!three){
+ const canvas=$('proof'),paper=$('paper');canvas.width=paper.width;canvas.height=paper.height;
+ const ctx=canvas.getContext('2d');ctx.drawImage(paper,0,0);
+ if(spec[2]===5||spec[2]===7)return;
+ const frame=ctx.getImageData(0,0,canvas.width,canvas.height);
+ tint18(frame.data,canvas.width,spec[2]);ctx.putImageData(frame,0,0);return
+ }
+ $('proof').width=$('proof').height=1000;
+ const {n,d,mask,p}=m,a=three?+$('yaw').value*Math.PI/180:0,co=Math.cos(a),sn=Math.sin(a),depth=+$('depth').value;
  const c=$('proof'),x=c.getContext('2d'),unit=880/n;
  x.fillStyle='#faf9f6';x.fillRect(0,0,1000,1000);
  const metal=[[201,206,213],[232,180,78],[224,146,123],[216,188,123],[240,240,240],[0,0,0],[34,145,131],[180,180,180]][spec[2]];
@@ -779,13 +844,14 @@ function metal(){
  }
  }
  function build(){invalidate();if(!artwork[index]||pending.size)return msg(T('請先上傳或繪畫。|Add artwork first.|Добавьте рисунок.'));
- const n=three?200:640,c=el('canvas',{width:n,height:n}),x=c.getContext('2d');x.drawImage($('paper'),0,0,n,n);
+ if(!three){m={photo:true};render();$('done').hidden=false;return}
+ const n=200,c=el('canvas',{width:n,height:n}),x=c.getContext('2d');x.drawImage($('paper'),0,0,n,n);
  m=geometry(x.getImageData(0,0,n,n).data,n,+$('level').value);
  if(!m)return msg(T('未能分離輪廓，請調整範圍或改用白底圖。|Adjust threshold or use white background.|Измените порог или выберите белый фон.'));
  render();$('done').hidden=false}
  $('make').onclick=build;
  for(const [k,o] of [['level','threshold'],['depth','thick'],['yaw','rot']]){const fn=()=>{$(o).textContent=$(k).value+(k==='yaw'?'°':'');if(m)k==='level'?build():render()};$(k).oninput=fn;fn()}
- const prev=$('spec2').onchange;$('spec2').onchange=()=>{prev();render()};
+ $('spec2').selectedIndex=spec[2];const prev=$('spec2').onchange;$('spec2').onchange=()=>{prev();render()};
  $('getPic').onclick=()=>$('proof').toBlob(b=>save(b,'Galaxy-render.png'));
  $('getObj').onclick=()=>{if(m&&three)save(new Blob([mesh(m,+$('depth').value)]),'Galaxy-relief.obj')};
  async function result(){const im=new Image();im.src=$('proof').toDataURL('image/jpeg',.96);await im.decode();return im}
