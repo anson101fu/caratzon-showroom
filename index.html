@@ -8,17 +8,21 @@
 
   <meta charset="utf-8"/>
 <style id="cz-startup">
-html.cz-starting{background:#081d19;overflow:hidden}
+html.cz-starting{background:#100f0e;overflow:hidden}
 html.cz-starting body>:not(#cz-film){visibility:hidden!important}
-#cz-film{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#22473c 0%,#102b25 39%,#061513 86%);color:#ffedcc;isolation:isolate;overflow:hidden}
+#cz-film{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#392c20 0%,#1d1814 39%,#080808 86%);color:#ffedcc;isolation:isolate;overflow:hidden}
 #cz-film::before{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,#ffdd9810 48%,#fff8db14 50%,transparent 54%);animation:czBeam 3.1s ease-in-out both}
-#cz-film .cz-stage{width:min(94vw,800px,108vh);text-align:center;transform:translateY(-6%);line-height:1.2}
-#cz-film svg{width:100%;height:auto;display:block;overflow:visible}
-#cz-film .cz-band{fill:none;stroke:url(#cz-gold);stroke-width:1.6;stroke-dasharray:1;animation:czTrace 1.55s cubic-bezier(.3,0,.2,1) both}
-#cz-film .cz-cut{animation:czGem 1.45s .15s both;transform-origin:300px 153px}
-#cz-film .cz-flare{transform-origin:center;transform-box:fill-box;animation:czFlare 1.4s 1.05s both}
-#cz-film .cz-name{font:normal clamp(32px,min(9vw,10vh),76px)/1.25 Georgia,serif;letter-spacing:.02em;animation:czName 1.05s .75s both}
-#cz-film .cz-line{font:11px/2 Georgia,serif;letter-spacing:.45em;color:#d4ba88;margin-top:14px;animation:czName .95s 1.18s both}
+#cz-film .cz-stage{width:min(92vw,1100px,145vh);text-align:center}
+#cz-film .cz-series{display:flex;gap:2.6%;align-items:center;justify-content:center;margin:0 auto 4vh}
+#cz-film .cz-piece{width:30%;aspect-ratio: .79;position:relative;overflow:hidden;border-radius:50% 50% 4px 4px/40% 40% 4px 4px;background:#fffdf8;box-shadow:0 0 0 1px #e9c88e,0 0 0 6px #13110e,0 0 0 7px #9b7e514a;animation:czRise 1s var(--at) both}
+#cz-film .cz-piece img{position:absolute;display:block;max-width:none;left:50%;top:50%;width:var(--w);height:auto;translate:-50% var(--y);mix-blend-mode:multiply;animation:czMacro 1.9s var(--at) ease-out both}
+#cz-film .cz-piece::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 39%,#ffe8ae7a 49%,#fff 50%,transparent 59%);animation:czSweep 1.4s var(--at) both}
+#cz-film .cz-name{font:normal clamp(34px,min(9vw,9vh),78px)/1.2 Georgia,serif;letter-spacing:.025em;animation:czName 1s 2.7s both}
+#cz-film .cz-line{font:11px/2 Georgia,serif;letter-spacing:.35em;color:#e2c99e;margin-top:12px;animation:czName .9s 3s both}
+@keyframes czRise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes czMacro{from{transform:scale(1.46)}to{transform:scale(1)}}
+@keyframes czSweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(max-width:640px) and (orientation:portrait){#cz-film .cz-series{gap:5%;margin-bottom:7vh}#cz-film .cz-piece{aspect-ratio:.56}#cz-film .cz-line{font-size:9px}}
 #cz-film button{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));right:5%;color:#f7e7cd;background:none;border:1px solid #fce1b04d;border-radius:30px;padding:12px 22px;cursor:pointer;font:14px/1.4 system-ui}
 #cz-film button:hover{background:#ffffff15}
 #cz-film.cz-out{animation:czExit .55s both;pointer-events:none}
@@ -34,9 +38,9 @@ html.cz-starting body>:not(#cz-film){visibility:hidden!important}
 (()=>{
  const root=document.documentElement;
  let play=!matchMedia('(prefers-reduced-motion: reduce)').matches;
- try{if(sessionStorage.getItem('cz-film1'))play=false}catch{}
+ try{if(sessionStorage.getItem('cz-rose2'))play=false}catch{}
  root.classList.add('cz-starting');
- const start=performance.now();
+ let start=performance.now();
  let ready=false,done=false,film,watch,timeout;
  function leave(){
  if(done)return;done=true;watch.disconnect();clearTimeout(timeout);
@@ -53,13 +57,13 @@ html.cz-starting body>:not(#cz-film){visibility:hidden!important}
  const button=film.querySelector('button');
  if(!button){film=null;return}
  button.textContent=({zh:'跳過',ru:'Пропустить'}[root.lang]||'Skip')+'  →';
- button.onclick=skip;
- if(play){try{sessionStorage.setItem('cz-film1','1')}catch{}}
- else{button.hidden=true;film.querySelector('.cz-stage').style.visibility='hidden'}
+ button.onclick=skip;start=performance.now();
+ if(play){try{sessionStorage.setItem('cz-rose2','1')}catch{}}
+ else{button.hidden=true;film.querySelector(".cz-stage").hidden=true}
  }
  if(!ready&&document.querySelector('#fn a.on')){
  ready=true;watch.disconnect();
- if(play)setTimeout(leave,Math.max(0,2950-(performance.now()-start)));else leave()
+ if(play)setTimeout(leave,Math.max(0,4650-(performance.now()-start)));else leave()
  }
  }
  watch=new MutationObserver(check);watch.observe(root,{childList:true,subtree:true});
@@ -846,18 +850,7 @@ html{scroll-padding-top:calc(var(--cz-header-height, 100px) + 10px)}
 </style></head>
 
 <body>
-<div id="cz-film"><div class="cz-stage">
-<svg viewBox="0 0 600 305" aria-hidden="true"><defs>
-<linearGradient id="cz-gold"><stop stop-color="#805724"/><stop offset=".23" stop-color="#fff4c9"/><stop offset=".48" stop-color="#bc8746"/><stop offset=".75" stop-color="#fff4c9"/><stop offset="1" stop-color="#8d5b2a"/></linearGradient>
-<linearGradient id="cz-ice" x2=".8" y2="1"><stop stop-color="#fff9de"/><stop offset=".34" stop-color="#7b9b8f"/><stop offset=".51" stop-color="#fcfff4"/><stop offset="1" stop-color="#567369"/></linearGradient>
-<radialGradient id="cz-g"><stop stop-color="#fff6ce" stop-opacity=".55"/><stop offset="1" stop-color="#ffde94" stop-opacity="0"/></radialGradient>
-</defs>
-<circle cx="15" cy="12" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="212" cy="41" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="409" cy="128" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="36" cy="273" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="233" cy="196" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="430" cy="177" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="57" cy="216" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="254" cy="33" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="451" cy="188" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="78" cy="121" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="275" cy="112" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="472" cy="161" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="99" cy="268" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="296" cy="153" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="493" cy="96" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="120" cy="97" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="317" cy="156" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="514" cy="273" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="141" cy="168" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="338" cy="121" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="535" cy="132" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="162" cy="201" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="359" cy="48" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="556" cy="233" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="183" cy="196" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="380" cy="217" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="577" cy="16" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="204" cy="153" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="401" cy="68" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="28" cy="41" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="225" cy="72" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="422" cy="161" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="49" cy="28" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="246" cy="233" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="443" cy="216" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="70" cy="257" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="267" cy="76" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="464" cy="233" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="91" cy="168" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="288" cy="161" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="485" cy="212" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="112" cy="41" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="309" cy="208" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="506" cy="153" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="133" cy="156" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="330" cy="217" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="527" cy="56" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="154" cy="233" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="351" cy="188" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="548" cy="201" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="175" cy="272" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="372" cy="121" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="569" cy="28" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="196" cy="273" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/><circle cx="393" cy="16" r="0.86" fill="#f6dda8" opacity=".4"/><circle cx="20" cy="97" r="1.15" fill="#f6dda8" opacity=".4"/><circle cx="217" cy="236" r="0.28" fill="#f6dda8" opacity=".4"/><circle cx="414" cy="153" r="0.5700000000000001" fill="#f6dda8" opacity=".4"/>
-<g transform="rotate(-24 300 153)"><ellipse class="cz-band" pathLength="1" cx="300" cy="153" rx="222" ry="76" style="animation-delay:0s"/><ellipse class="cz-band" pathLength="1" cx="300" cy="153" rx="218" ry="72" style="stroke-width:.5;animation-delay:0.11s"/></g><g transform="rotate(24 300 153)"><ellipse class="cz-band" pathLength="1" cx="300" cy="153" rx="222" ry="76" style="animation-delay:0.22s"/><ellipse class="cz-band" pathLength="1" cx="300" cy="153" rx="218" ry="72" style="stroke-width:.5;animation-delay:0.33s"/></g>
-<g class="cz-cut"><circle cx="300" cy="153" r="97" fill="url(#cz-g)"/>
-<g transform="rotate(0 300 153)" stroke="#fff3d5" stroke-width=".55"><path fill="url(#cz-ice)" d="M300 88L332.5 96.7 311 112 300 88"/><path fill="#9caea4" d="M300 88L311 112 289 112Z"/><path fill="url(#cz-ice)" d="M289 112L311 112 300 128Z"/><path fill="#fffde2" d="M311 112L300 128 312.5 131.35Z"/></g><g transform="rotate(30 300 153)" stroke="#fff3d5" stroke-width=".55"><path fill="url(#cz-ice)" d="M300 88L332.5 96.7 311 112 300 88"/><path fill="#fff9ea" d="M300 88L311 112 289 112Z"/><path fill="url(#cz-ice)" d="M289 112L311 112 300 128Z"/><path fill="#c5d1c5" d="M311 112L300 128 312.5 131.35Z"/></g><g transform="rotate(60 300 153)" stroke="#fff3d5" stroke-width=".55"><path fill="url(#cz-ice)" d="M300 88L332.5 96.7 311 112 300 88"/><path fill="#c7b993" d="M300 88L311 112 289 112Z"/><path fill="url(#cz-ice)" d="M289 112L311 112 300 128Z"/><path fill="#c5d1c5" d="M311 112L300 128 312.5 131.35Z"/></g><g transform="rotate(90 300 153)" stroke="#fff3d5" stroke-width=".55"><path fill="url(#cz-ice)" d="M300 88L332.5 96.7 311 112 300 88"/><path fill="#637f75" d="M300 88L311 112 289 112Z"/><path fill="url(#cz-ice)" d="M289 112L311 112 300 128Z"/><path fill="#fffde2" d="M311 112L300 128 312.5 131.35Z"/></g><g transform="rotate(120 300 153)" stroke="#fff3d5" stroke-width=".55"><path fill="url(#cz-ice)" d="M300 88L332.5 96.7 311 112 300 88"/><path fill="#9caea4" d="M300 88L311 112 289 112Z"/><path fill="url(#cz-ice)" d="M289 112L311 112 300 128Z"/><path fill="#c5d1c5" d="M311 112L300 128 312.5 131.35Z"/></g><g transform="rotate(150 300 153)" stroke="#fff3d5" stroke-width=".55"><path fill="url(#cz-ice)" d="M300 88L332.5 96.7 311 112 300 88"/><path fill="#fff9ea" d="M300 88L311 112 289 112Z"/><path fill="url(#cz-ice)" d="M289 112L311 112 300 128Z"/><path fill="#c5d1c5" d="M311 112L300 128 312.5 131.35Z"/></g><g transform="rotate(180 300 153)" stroke="#fff3d5" stroke-width=".55"><path fill="url(#cz-ice)" d="M300 88L332.5 96.7 311 112 300 88"/><path fill="#c7b993" d="M300 88L311 112 289 112Z"/><path fill="url(#cz-ice)" d="M289 112L311 112 300 128Z"/><path fill="#fffde2" d="M311 112L300 128 312.5 131.35Z"/></g><g transform="rotate(210 300 153)" stroke="#fff3d5" stroke-width=".55"><path fill="url(#cz-ice)" d="M300 88L332.5 96.7 311 112 300 88"/><path fill="#637f75" d="M300 88L311 112 289 112Z"/><path fill="url(#cz-ice)" d="M289 112L311 112 300 128Z"/><path fill="#c5d1c5" d="M311 112L300 128 312.5 131.35Z"/></g><g transform="rotate(240 300 153)" stroke="#fff3d5" stroke-width=".55"><path fill="url(#cz-ice)" d="M300 88L332.5 96.7 311 112 300 88"/><path fill="#9caea4" d="M300 88L311 112 289 112Z"/><path fill="url(#cz-ice)" d="M289 112L311 112 300 128Z"/><path fill="#c5d1c5" d="M311 112L300 128 312.5 131.35Z"/></g><g transform="rotate(270 300 153)" stroke="#fff3d5" stroke-width=".55"><path fill="url(#cz-ice)" d="M300 88L332.5 96.7 311 112 300 88"/><path fill="#fff9ea" d="M300 88L311 112 289 112Z"/><path fill="url(#cz-ice)" d="M289 112L311 112 300 128Z"/><path fill="#fffde2" d="M311 112L300 128 312.5 131.35Z"/></g><g transform="rotate(300 300 153)" stroke="#fff3d5" stroke-width=".55"><path fill="url(#cz-ice)" d="M300 88L332.5 96.7 311 112 300 88"/><path fill="#c7b993" d="M300 88L311 112 289 112Z"/><path fill="url(#cz-ice)" d="M289 112L311 112 300 128Z"/><path fill="#c5d1c5" d="M311 112L300 128 312.5 131.35Z"/></g><g transform="rotate(330 300 153)" stroke="#fff3d5" stroke-width=".55"><path fill="url(#cz-ice)" d="M300 88L332.5 96.7 311 112 300 88"/><path fill="#637f75" d="M300 88L311 112 289 112Z"/><path fill="url(#cz-ice)" d="M289 112L311 112 300 128Z"/><path fill="#c5d1c5" d="M311 112L300 128 312.5 131.35Z"/></g><circle cx="300" cy="153" r="25" fill="url(#cz-ice)" stroke="#fffbde"/></g>
-<g class="cz-flare"><circle cx="332" cy="97" r="58" fill="url(#cz-g)"/><path fill="#fffbe3" d="M332 32Q335 94 384 97Q335 99 332 162Q329 99 280 97Q329 94 332 32"/></g>
-</svg><div class="cz-name">Caratzon.com</div><div class="cz-line">JEWELLERY DESIGN</div></div><button type="button">Skip →</button></div>
+<div id="cz-film"><div class="cz-stage"><div class="cz-series"><div class="cz-piece" style="--at:0s;--w:135%;--y:-50%"><img fetchpriority="high" src="assets_xt_excel/XTJZW00003PN_original.webp" alt="XTJZW00003PN" onerror="this.parentElement.hidden=true"></div><div class="cz-piece" style="--at:0.84s;--w:240%;--y:-50%"><img fetchpriority="high" src="assets_xt_excel/XTEDW00005WE_original.webp" alt="XTEDW00005WE" onerror="this.parentElement.hidden=true"></div><div class="cz-piece" style="--at:1.68s;--w:183%;--y:-67%"><img fetchpriority="high" src="assets_xt_excel/XTXLW00005WE_original.webp" alt="XTXLW00005WE" onerror="this.parentElement.hidden=true"></div></div><div class="cz-name">Caratzon.com</div><div class="cz-line">ROSE &amp; HEART</div></div><button type="button">Skip →</button></div>
 
 <header class="header">
 
