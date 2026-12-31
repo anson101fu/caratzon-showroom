@@ -773,11 +773,14 @@ function metal(){
  <p>${T('寫低一個主題，唔使畫圖。下方可以揀款式、風格同配石。|Start with a motif. No drawing needed.|Введите тему без эскиза.')}</p>
  <textarea aria-label="Design idea" id="motif19" rows="3" maxlength="200" placeholder="${T('例如：花海、心心，或者兩朵互相依偎的玫瑰|A sea of flowers, or two interlocking hearts|Например, два сердца')}"></textarea>
  <div class="p19" id="themes19"></div><div class="grid" id="spec19"></div>
- <label>${T('配對碼 · 只在 4090 主機使用|Pairing code · workstation only|Код рабочей станции')}<input type="password" id="key19" autocomplete="off" placeholder="Start.cmd"></label>
+ <label>${T('出圖方式|Generator|Генератор')}<select id="method20"><option>Cloudflare · FLUX.1 · ${T('免費雲端|Free cloud|Бесплатно')}</option><option>4090 · ${T('本機|Local|Локально')}</option></select></label>
+ <p id="policy20">${T('按生成會將主題及首飾選項交給 Cloudflare 處理，不會上傳畫布。請勿填個人或機密資料。每日免費額度用完即停。|Cloudflare receives your theme and options only. No personal or confidential details. Free daily limit applies.|Cloudflare получает тему и параметры, без фото. Не вводите личные данные. Есть дневной лимит.')}</p>
+ <div id="local20" hidden> <label>${T('配對碼 · 只在 4090 主機使用|Pairing code · workstation only|Код рабочей станции')}<input type="password" id="key19" autocomplete="off" placeholder="Start.cmd"></label>
+</div>
  <button class="g19" id="gen19">${T('生成一款首飾|Generate design|Создать украшение')}</button>
  <div id="status19" role="status"></div>
  <div hidden id="result19"><img id="pic19" alt="AI jewellery"><div class="row"><button id="keep19">↓ PNG</button><button id="load19">${T('放入定稿|Use as final|В проект')}</button><button id="film19">${T('帶到 06 →|Open in 06 →|В 06 →')}</button></div></div>
- <p>${T('直接生成需在公司 4090 啟動新版 Start.cmd。其他電腦請下載製作單，交到公司共享 Inbox。原色未有參考圖時採用銀色。|Direct generation requires Start.cmd on this PC. Else export to the shared Inbox. Original defaults to silver.|Запустите Start.cmd на этом ПК или отправьте задание в Inbox. По умолчанию серебро.')}</p>
+ <p>${T('雲端出圖毋須配對碼。下方製作單供公司 4090 使用。原色未有參考圖時採用銀色。|Free cloud requires no pairing. Export jobs for 4090 only. Original defaults to silver.|Облако работает без кода. По умолчанию серебро.')}</p>
  <button id="job19">${T('下載文字製作單|Download design job|Скачать задание')}</button>`;
  for(const v of ['花海|Sea of flowers|Море цветов','心心|Interlocking hearts|Два сердца','蝴蝶|Butterfly|Бабочка','星空|Starry sky|Звёзды','海浪|Ocean waves|Волны','櫻花|Cherry blossoms|Сакура']){
  const b=el('button',{textContent:T(v)});b.onclick=()=>{$('motif19').value=T(v);sync19()};$('themes19').append(b)}
@@ -794,18 +797,21 @@ function metal(){
  return {version:'GALAXY-TEXT-1',idea,piece:en(0,spec[0]),style:en(1,spec[1]),metal:(spec[2]===5?'polished silver':en(2,spec[2]))+' '+(extra[4]||'').slice(0,90),stone:(extra.gems||[spec[3]]).map(v=>en(3,v)).join(', ')}
  }
  $('job19').onclick=()=>{const d=job19();if(d)save(new Blob([JSON.stringify(d)],{type:'application/json'}),'Galaxy-'+Date.now()+'.json')};
+ $('method20').onchange=()=>{$('policy20').hidden=!!$('method20').selectedIndex;$('local20').hidden=!$('method20').selectedIndex;report19.textContent=''};
  let chosen19;
  $('gen19').onclick=async()=>{
  const d=job19();if(!d)return;
- const key=$('key19').value.trim();if(!key||location.protocol==='file:'){report19.textContent=T('請在 4090 開啟 Start.cmd 自動彈出的工作室並輸入配對碼，或下載文字製作單。|Open the studio via Start.cmd and enter the code or export a job.|Введите код в окне Start.cmd или скачайте задание.');return}
+ const cloud=$('method20').selectedIndex===0;
+ const key=$('key19').value.trim();if(!cloud&&(!key||location.protocol==='file:')){report19.textContent=T('請在 4090 開啟 Start.cmd 自動彈出的工作室並輸入配對碼，或下載文字製作單。|Open the studio via Start.cmd and enter the code or export a job.|Введите код в окне Start.cmd или скачайте задание.');return}
  $('gen19').disabled=true;report19.textContent=T('正在生成，請保留此頁…|Generating…|Создание…');
  try{
- const res=await fetch('http://127.0.0.1:11446/design',{method:'POST',headers:{'Content-Type':'application/json','X-Qilin':key},body:JSON.stringify(d)});
+ const res=cloud?await fetch('https://caratzon-galaxy-01.anson-fu101.workers.dev/design',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(95000)}):await fetch('http://127.0.0.1:11446/design',{method:'POST',headers:{'Content-Type':'application/json','X-Qilin':key},body:JSON.stringify(d)});
+
  const data=await res.json();
- if(!res.ok||!data.image?.startsWith('data:image/png;base64,')){report19.textContent=res.status===409?'工作站忙碌，請稍後再試。':res.status===403?'請核對新版 Start.cmd 配對碼。':data.message||'請檢查 Check.cmd';return}
- const img=new Image();img.src=data.image;await img.decode();chosen19=img;$('pic19').src=img.src;$('result19').hidden=false;
+ if(!res.ok||!/^data:image\/(jpeg|png);base64,/.test(data.image||'')){report19.textContent=cloud?(res.status===429?T('請等 10 秒再試。如免費額度已滿，請明天再試。|Wait 10s or retry tomorrow if quota is reached.|Повторите через 10 с или завтра.'):T('免費服務暫時未能出圖，請稍後再試。|Cloud unavailable. Try later.|Повторите позже.')):data.message||'Check 4090 / Start.cmd';return}
+ const img=new Image();img.src=data.image;await img.decode();const png=el('canvas',{width:img.naturalWidth,height:img.naturalHeight});png.getContext('2d').drawImage(img,0,0);chosen19=new Image();chosen19.src=png.toDataURL('image/png');await chosen19.decode();$('pic19').src=img.src;$('result19').hidden=false;
  report19.textContent=d.idea+' · '+d.piece;$('gen19').textContent=T('再生成一款|Generate another|Ещё вариант');
- }catch{report19.textContent=T('未收到圖片。請檢查 4090 工作站或下載製作單。|Check the workstation or download the job.|Проверьте станцию.')}
+ }catch{report19.textContent=cloud?T('雲端連線失敗，請稍後再試。|Cloud connection failed.|Ошибка сети.'):T('未收到圖片。請檢查 4090 工作站或下載製作單。|Check the workstation or download the job.|Проверьте станцию.')}
  finally{$('gen19').disabled=false}
  };
  $('load19').onclick=()=>{if(!chosen19||artwork[2]&&!confirm(T('取代定稿？|Replace final?|Заменить?')))return;artwork[2]=chosen19;refreshPics(2)};
