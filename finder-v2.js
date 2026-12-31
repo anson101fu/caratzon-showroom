@@ -605,7 +605,7 @@ let firstPage=false,language='',artwork=[null,null,null],details={title:'',idea:
 function save(b,name){const url=URL.createObjectURL(b);el('a',{href:url,download:name}).click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 let angles=[true,false,false,false,false,false],spec=[0,0,5,0],measure='',entries=[],ticket=0;
 const options=[
-['首飾|Piece|Изделие','戒指|Ring|Кольцо','耳環|Earrings|Серьги','吊墜|Pendant|Кулон','手鏈|Bracelet|Браслет','胸針|Brooch|Брошь','頸鏈|Necklace|Колье'],
+['首飾|Piece|Изделие','戒指|Ring|Кольцо','耳環|Earrings|Серьги','吊墜|Pendant|Кулон','手鏈|Bracelet|Браслет','胸針|Brooch|Брошь','頸鏈|Necklace|Колье','手鐲|Bangle|Жёсткий браслет'],
 ['風格|Style|Стиль','極簡|Minimal|Минимализм','自然|Organic|Природа','復古|Vintage|Винтаж','未來|Futurist|Футуризм','東方|Eastern|Восток'],
 ['金屬構想|Metal concept|Металл','銀色|Silver tone|Серебристый','金色|Gold tone|Золотистый','玫瑰金色|Rose gold tone|Розовое золото','雙色|Two-tone|Двухцветный','白色|White|Белый','原色|Original|Оригинал','琺瑯|Enamel|Эмаль','其他|Other|Другое'],
 ['配石構想|Stone concept|Камень','無石|No stones|Без камней','珍珠|Pearl|Жемчуг','鑽石|Diamond|Бриллиант','紅寶石|Ruby|Рубин','藍寶石|Sapphire|Сапфир','祖母綠|Emerald|Изумруд']];
@@ -649,7 +649,7 @@ function contest(){
  const extras=()=>fields13.forEach((v,i)=>{$('ext'+i).value=extra[i]||'';$('ext'+i).oninput=()=>extra[i]=$('ext'+i).value.trim()});extras();
  const note13=el('input',{placeholder:T('其他材質、顏色或琺瑯色號|Custom finish or colour|Материал или цвет'),maxLength:90});$('spec2').after(note13);note13.oninput=()=>{extra[4]=note13.value;brief()};const stones=el('div',{id:'stones19'});$('spec3').parentElement.after(stones);$('spec3').parentElement.hidden=true;
  function gems(){stones.innerHTML='<b>'+T('配石（可多選）|Stones (multiple)|Камни')+'</b><div class="row"></div>';options[3].slice(1).forEach((v,i)=>{const b=el('button',{textContent:T(v)}),on=(extra.gems||[spec[3]]).includes(i);b.style.background=on?'#173d33':'white';b.style.color=on?'white':'#173d33';b.setAttribute('aria-pressed',String(on));b.onclick=()=>{let a=(extra.gems||[spec[3]]).filter(n=>n&&n!==i);if(i&&!on)a.push(i);extra.gems=i&&a.length?a:[0];spec[3]=extra.gems[0];gems();brief()};stones.firstChild.nextSibling.append(b)})}
- const brief=()=>{$('brief').textContent=options.map((o,i)=>i===3?(extra.gems||[spec[3]]).map(n=>L(o[n+1])).join(' + '):L(o[spec[i]+1])).join(' · ')+' '+(extra[4]||'')+'\n'+measure+'\n'+details.title+' '+details.idea+'\n'+Array.from($('outputs').querySelectorAll('label')).filter((v,i)=>angles[i]).map(v=>v.textContent).join(' / ')+'\n'+L('保持比例、石數及扣位一致。|Preserve proportions, stone count and closures.|Сохранить пропорции, камни и застёжки.')};
+ const brief=()=>{$('brief').textContent=options.map((o,i)=>i===3?(extra.gems||[spec[3]]).map(n=>L(o[n+1])).join(' + '):L(o[spec[i]+1])).join(' · ')+' '+(extra[4]||'')+'\n'+[extra.dim21,measure].filter(Boolean).join(', ')+'\n'+details.title+' '+details.idea+'\n'+Array.from($('outputs').querySelectorAll('label')).filter((v,i)=>angles[i]).map(v=>v.textContent).join(' / ')+'\n'+L('保持比例、石數及扣位一致。|Preserve proportions, stone count and closures.|Сохранить пропорции, камни и застёжки.')};
  const fill=()=>{note13.value=extra[4]||'';extras();gems();spec.forEach((v,i)=>$('spec'+i).selectedIndex=v);$('measure').value=measure;brief()};
  options.forEach((_,i)=>$('spec'+i).onchange=()=>{spec[i]=$('spec'+i).selectedIndex;brief()});
  $('measure').oninput=()=>{measure=$('measure').value;brief()};wrap.oninput=brief;fill();
@@ -674,9 +674,10 @@ function contest(){
  if(f.size>15000000)throw Error();
  const d=JSON.parse(await f.text()),a=d.details;
  if(d.schema!=='Galaxy-1'||!Array.isArray(d.spec)||d.spec.length!==4||!d.spec.every((v,i)=>Number.isInteger(v)&&v>=0&&v<options[i].length-1)||!Array.isArray(d.pics)||d.pics.length!==3||![a.title,a.author,a.idea,d.measure].every(v=>typeof v==='string'&&v.length<=200)||judge&&(d.entry!==true||!a.title||!a.author||(!a.idea&&!d.extra?.[0])||!d.pics.some(Boolean)))throw Error();
- const imgs=await Promise.all(d.pics.map(async v=>{if(v===null)return null;if(typeof v!=='string'||!/^data:image\/jpeg;base64,\/9j\//.test(v))throw Error();let im=new Image();im.src=v;await im.decode();if(Math.max(im.naturalWidth,im.naturalHeight)>1536)throw Error();return im}));
+ const imgs=await Promise.all(d.pics.map(async v=>{if(v===null)return null;if(typeof v!=='string'||!/^data:image\/(?:jpeg;base64,\/9j\/|png;base64,iVBORw0KGgo)/.test(v))throw Error();let im=new Image();im.src=v;await im.decode();if(Math.max(im.naturalWidth,im.naturalHeight)>1536)throw Error();return im}));
  const meta={};for(let k=0;k<5;k++)meta[k]=typeof d.extra?.[k]==='string'?d.extra[k].slice(0,1000):'';
  if(Array.isArray(d.extra?.gems)&&d.extra.gems.length&&d.extra.gems.length<7&&d.extra.gems.every(n=>Number.isInteger(n)&&n>=0&&n<6))meta.gems=d.extra.gems;
+ if(d.extra?.size21)meta.size21=Object.fromEntries(Object.entries(d.extra.size21).filter(([k,v])=>k.length<30&&typeof v==='string'&&v.length<20));
  return {imgs,extra:meta,division:['student','open'].includes(d.division)?d.division:'legacy',angles:Array.isArray(d.angles)&&d.angles.length===6?d.angles.map(Boolean):[true,false,false,false,false,false],title:a.title,author:a.author,idea:a.idea,spec:d.spec,measure:d.measure,marks:['','','']}
  }
  $('reloadG').onclick=()=>$('openG').click();
@@ -684,7 +685,7 @@ function contest(){
  try{const d=await read(f,false);if(current!==artwork||pending.size||!firstPage||!box.isConnected)return;
  if((artwork.some(Boolean)||Object.values(details).some(Boolean)||measure)&&!confirm(L('取代目前作品？請先下載未儲存的草稿。|Replace current work? Save first.|Заменить текущую работу?')))return;
  for(let k of ['title','author','idea'])details[k]=$(k).value=d[k];
- selectGroup(d.division==='legacy'?'':d.division);angles=d.angles;$('outputs').querySelectorAll('input').forEach((e,i)=>e.checked=angles[i]);extra=d.extra;spec=d.spec;measure=d.measure;fill();artwork.splice(0,3,...d.imgs);$('rights').checked=false;refreshPics(Math.max(0,artwork.findIndex(Boolean)));$('create').click();$('openMsg').textContent='✓ '+details.title
+ selectGroup(d.division==='legacy'?'':d.division);angles=d.angles;$('outputs').querySelectorAll('input').forEach((e,i)=>e.checked=angles[i]);extra=d.extra;spec=d.spec;measure=d.measure;fill();$("sizes21").dispatchEvent(new Event("restore"));artwork.splice(0,3,...d.imgs);$('rights').checked=false;refreshPics(Math.max(0,artwork.findIndex(Boolean)));$('create').click();$('openMsg').textContent='✓ '+details.title
  }catch{$('openMsg').textContent=L('請選有效星圖 JSON|Invalid project|Ошибка файла')}};
  $('judgeG').onclick=()=>{$('review').open=true;$('review').scrollIntoView({block:'start'})};
  const totalG=d=>d.marks.includes('')?-1:d.marks.reduce((a,b)=>a+Number(b),0);
@@ -792,9 +793,41 @@ function metal(){
  for(const i of [0,1,2])$('spec19').append($('spec'+i).parentElement);
  $('spec19').after($('stones19'));
  const en=(i,j)=>options[i][j+1].split('|')[1];
+ const box=el('div',{id:'sizes21'}),note=$('measure');
+ $('spec19').after(box);
+ function sizes21(){
+ const k=spec[0],s=extra.size21||(extra.size21={}),auto=T('AI 自動建議|AI auto|Авто ИИ');
+ box.replaceChildren();
+ const grid=el('div',{className:'grid'});box.append(grid);
+ const values=[],range=(a,b,d=1)=>Array.from({length:1+(b-a)/d},(_,i)=>a+i*d);
+ function field(title,list,unit=''){
+ const key=title.split('|')[1],label=el('label',{textContent:T(title)+(unit?' · '+unit:'')}),control=el(list?'select':'input');
+ if(list){control.add(new Option(auto,''));for(const v of list)control.add(new Option(T(String(v)),String(v).split('|')[1]||String(v)))}
+ else Object.assign(control,{type:'number',min:'0.01',max:'999',step:'0.01',placeholder:auto});
+ control.value=s[key]||'';label.append(control);grid.append(label);
+ control.oninput=()=>{s[key]=control.value;update21()};
+ values.push(()=>control.value?key+' '+control.value+unit:'');
+ }
+ const mm=t=>field(t,null,'mm'),length='長度|Length|Длина',width='闊度|Width|Ширина';
+ if(k===0){field('戒指碼|Ring size|Размер кольца',[...range(6,30).map(x=>'HK '+x),...range(2,15,.5).map(x=>'US '+x)]);mm('戒臂寬|Band width|Ширина шинки')}
+ if([1,2,4].includes(k)){mm(length);mm(width);mm(k===1?'直徑|Diameter|Диаметр':'厚度|Thickness|Толщина')}
+ if(k===3||k===5)field(length,k===3?range(14,22):range(35,60,5),'cm');
+ if(k===6)field('內徑|Inner diameter|Внутренний диаметр',range(50,70),'mm');
+ field('款式比例|Profile|Профиль',['纖細|Slim|Тонкий','標準|Standard|Стандарт','厚身|Chunky|Массивный']);
+ if(spec[3]){mm('主石|Center stone|Центральный камень');mm('配石|Side stones|Боковые камни')}
+ const help=el('small',{textContent:T('留空由 AI 決定比例。自訂時請留空對應選項。效果圖尺寸僅供參考。|Blank fields use AI proportions. Leave presets blank for custom sizes. Visual reference only.|Без выбора пропорции задаёт ИИ. Размеры ориентировочные.')});
+ box.append(note.parentElement,help);note.placeholder=T('自訂尺寸，例如 42.5 cm|Custom size, e.g. 42.5 cm|Свой размер, напр. 42,5 см');
+ function update21(){extra.dim21=values.map(f=>f()).filter(Boolean).join(', ');note.dispatchEvent(new Event('input',{bubbles:true}))}
+ update21()
+ }
+ $('spec0').addEventListener('change',()=>{extra.size21={};note.value='';sizes21()});
+ box.addEventListener('restore',()=>{prompt19.value=details.idea;sizes21()});
+ $('stones19').addEventListener('click',sizes21);
+ sizes21();
  function job19(){
+ for(const n of box.querySelectorAll("input"))if(!n.reportValidity())return;
  const idea=prompt19.value.trim();if(!idea){report19.textContent=T('請先輸入主題。|Enter a theme.|Введите тему.');prompt19.focus();return}
- return {version:'GALAXY-TEXT-1',idea,piece:en(0,spec[0]),style:en(1,spec[1]),metal:(spec[2]===5?'polished silver':en(2,spec[2]))+' '+(extra[4]||'').slice(0,90),stone:(extra.gems||[spec[3]]).map(v=>en(3,v)).join(', ')}
+ return {version:'GALAXY-TEXT-1',idea,dimensions:[extra.dim21,measure].filter(Boolean).join(', '),piece:en(0,spec[0]),style:en(1,spec[1]),metal:(spec[2]===5?'polished silver':en(2,spec[2]))+' '+(extra[4]||'').slice(0,90),stone:(extra.gems||[spec[3]]).map(v=>en(3,v)).join(', ')}
  }
  $('job19').onclick=()=>{const d=job19();if(d)save(new Blob([JSON.stringify(d)],{type:'application/json'}),'Galaxy-'+Date.now()+'.json')};
  $('method20').onchange=()=>{$('policy20').hidden=!!$('method20').selectedIndex;$('local20').hidden=!$('method20').selectedIndex;report19.textContent=''};
@@ -805,12 +838,12 @@ function metal(){
  const key=$('key19').value.trim();if(!cloud&&(!key||location.protocol==='file:')){report19.textContent=T('請在 4090 開啟 Start.cmd 自動彈出的工作室並輸入配對碼，或下載文字製作單。|Open the studio via Start.cmd and enter the code or export a job.|Введите код в окне Start.cmd или скачайте задание.');return}
  $('gen19').disabled=true;report19.textContent=T('正在生成，請保留此頁…|Generating…|Создание…');
  try{
- const res=cloud?await fetch('https://caratzon-galaxy-01.anson-fu101.workers.dev/design',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(95000)}):await fetch('http://127.0.0.1:11446/design',{method:'POST',headers:{'Content-Type':'application/json','X-Qilin':key},body:JSON.stringify(d)});
+ const res=cloud?await fetch('https://caratzon-galaxy-01.anson-fu101.workers.dev/design',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,piece:d.piece==='Bangle'?'Bracelet':d.piece,style:[d.piece==='Bangle'?'rigid circular bangle':'',d.style,d.dimensions||'AI choose realistic wearable proportions'].filter(Boolean).join(', ').slice(0,240)}),credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(95000)}):await fetch('http://127.0.0.1:11446/design',{method:'POST',headers:{'Content-Type':'application/json','X-Qilin':key},body:JSON.stringify(d)});
 
  const data=await res.json();
  if(!res.ok||!/^data:image\/(jpeg|png);base64,/.test(data.image||'')){report19.textContent=cloud?(res.status===429?T('請等 10 秒再試。如免費額度已滿，請明天再試。|Wait 10s or retry tomorrow if quota is reached.|Повторите через 10 с или завтра.'):T('免費服務暫時未能出圖，請稍後再試。|Cloud unavailable. Try later.|Повторите позже.')):data.message||'Check 4090 / Start.cmd';return}
  const img=new Image();img.src=data.image;await img.decode();const png=el('canvas',{width:img.naturalWidth,height:img.naturalHeight});png.getContext('2d').drawImage(img,0,0);chosen19=new Image();chosen19.src=png.toDataURL('image/png');await chosen19.decode();$('pic19').src=img.src;$('result19').hidden=false;
- report19.textContent=d.idea+' · '+d.piece;$('gen19').textContent=T('再生成一款|Generate another|Ещё вариант');
+ report19.textContent=d.idea+' · '+d.piece+(d.dimensions?' · '+d.dimensions:'');$('gen19').textContent=T('再生成一款|Generate another|Ещё вариант');
  }catch{report19.textContent=cloud?T('雲端連線失敗，請稍後再試。|Cloud connection failed.|Ошибка сети.'):T('未收到圖片。請檢查 4090 工作站或下載製作單。|Check the workstation or download the job.|Проверьте станцию.')}
  finally{$('gen19').disabled=false}
  };
