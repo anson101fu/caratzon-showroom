@@ -7,6 +7,24 @@
 <script id="cz-language-bootstrap">(()=>{let saved;try{saved=localStorage.getItem('caratzon-lang')}catch(e){}const locale=(navigator.language||'en').toLowerCase();const chosen=['ru','en','zh'].includes(saved)?saved:locale.startsWith('zh')?'zh':locale.startsWith('ru')?'ru':'en';document.documentElement.lang=chosen;})();</script>
 
   <meta charset="utf-8"/>
+<style id="cz-startup">
+html.cz-starting{background:#faf8f4}
+html.cz-starting body{opacity:0!important;pointer-events:none!important}
+html.cz-starting::before{content:"Caratzon.com";position:fixed;inset:0;display:grid;place-items:center;color:#183b32;font:26px Georgia,serif;letter-spacing:.055em}
+</style>
+<script>
+(()=>{
+ const root=document.documentElement;
+ root.classList.add('cz-starting');
+ const finish=()=>{root.classList.remove('cz-starting');watch.disconnect();clearTimeout(timer)};
+ const watch=new MutationObserver(()=>{
+   if(document.querySelector('#fn a.on')) finish();
+ });
+ const timer=setTimeout(finish,8000);
+ watch.observe(root,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',finish,{once:true});
+})();
+</script>
 
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
 
