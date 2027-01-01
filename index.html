@@ -11,6 +11,7 @@
 html.cz-starting{background:#100f0e;overflow:hidden}
 html.cz-starting body>:not(#cz-film){visibility:hidden!important}
 #cz-film{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#392c20 0%,#1d1814 39%,#080808 86%);color:#ffedcc;isolation:isolate;overflow:hidden}
+html:not(.cz-starting) #cz-film:not(.cz-out){display:none}
 #cz-film::before{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,#ffdd9810 48%,#fff8db14 50%,transparent 54%);animation:czBeam 3.1s ease-in-out both}
 #cz-film .cz-stage{width:min(92vw,1100px,145vh);text-align:center}
 #cz-film .cz-series{display:flex;gap:2.6%;align-items:center;justify-content:center;margin:0 auto 4vh}
@@ -39,6 +40,7 @@ html.cz-starting body>:not(#cz-film){visibility:hidden!important}
  const root=document.documentElement;
  let play=!matchMedia('(prefers-reduced-motion: reduce)').matches;
  try{if(sessionStorage.getItem('cz-rose2'))play=false}catch{}
+ if(!play)return;
  root.classList.add('cz-starting');
  let start=performance.now();
  let ready=false,done=false,film,watch,timeout;
@@ -49,7 +51,7 @@ html.cz-starting body>:not(#cz-film){visibility:hidden!important}
  document.removeEventListener('keydown',escape);
  }
  function escape(e){if(e.key==='Escape')skip()}
- function skip(){play=false;if(ready)leave();else if(film)film.querySelector('button').hidden=true}
+ function skip(){play=false;leave()}
  function check(){
  if(done)return;
  if(!film&&document.getElementById('cz-film')){
